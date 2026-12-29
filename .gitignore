@@ -1,0 +1,6 @@
+app/config/local.php
+database/backups/*
+public/uploads/products/*
+!.gitkeep
+*.log
+.vscode/
