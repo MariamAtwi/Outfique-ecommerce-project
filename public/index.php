@@ -51,8 +51,7 @@ require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
        
 
     <?php
-    
-        $products = array_slice(CatalogService::getAllProducts(), 0, 4);
+    $products = array_slice(array_filter(CatalogService::getAllProducts(), fn($p) => !empty($p['image'])), 0, 4);
     
 
 foreach ($products as $product) {

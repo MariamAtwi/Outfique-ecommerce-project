@@ -11,11 +11,11 @@ class CatalogService
                 p.id,
                 p.name,
                 p.description,
-                p.price,
+                p.base_price AS price,
                 p.sale_price,
-                p.is_bestseller,
+                p.is_featured AS is_bestseller,
                 c.name AS category,
-                c.slug AS category_slug,
+                COALESCE(parent.slug, c.slug) AS category_slug,
                 (
                     SELECT pi.image_path
                     FROM product_images pi
@@ -27,13 +27,16 @@ class CatalogService
                     SELECT co.name
                     FROM product_variants pv
                     JOIN colors co ON co.id = pv.color_id
-                    WHERE pv.product_id = p.id
+                    WHERE pv.product_id = p.id AND pv.is_active = 1
                     ORDER BY pv.id
                     LIMIT 1
                 ) AS color
             FROM products p
             JOIN categories c ON c.id = p.category_id
+            LEFT JOIN categories parent ON parent.id = c.parent_id
             WHERE p.is_active = 1
+              AND c.is_active = 1
+              AND COALESCE(parent.is_active, 1) = 1
             ORDER BY p.id
         ";
 
@@ -72,7 +75,8 @@ class CatalogService
                 FROM product_variants pv
                 JOIN sizes s ON s.id = pv.size_id
                 JOIN colors c ON c.id = pv.color_id
-                WHERE pv.product_id = ?";
+                WHERE pv.product_id = ?
+                  AND pv.is_active = 1";
 
         return queryDb($sql, [$productId])->fetchAll();
     }
