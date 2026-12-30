@@ -1,0 +1,109 @@
+@import url("base.css");
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--ivory);
+    color:var(--charcoal);
+    font:400 16px/24px Inter,sans-serif;
+}
+a {color:var(--wine);text-underline-offset:4px}
+a:hover {text-decoration-thickness:2px}
+:focus-visible {outline:2px solid var(--wine);outline-offset:4px}
+nav,.links,.logo span,.eyebrow,.inline {display:flex;align-items:center}
+nav {
+    justify-content:space-between;
+    padding:16px max(4%,calc((100% - 1200px)/2));
+    border-bottom:1px solid var(--beige);
+    gap:16px;
+}
+.logo {font:400 32px/40px 'Playfair Display',serif;letter-spacing:1px;text-decoration:none;color:inherit}
+.logo span {justify-content:center;gap:8px;font:500 10px/16px Inter,sans-serif;text-transform:uppercase;letter-spacing:2px}
+.logo span::before,.logo span::after,.eyebrow::before {content:"";height:1px;background:var(--beige);flex:1}
+.links {gap:32px;font-size:14px;font-weight:500}
+.links a {color:inherit;padding:8px 0;border-bottom:2px solid transparent;text-decoration:none}
+.links a:is(:hover,[aria-current]) {color:var(--wine);border-color:currentColor}
+main {
+    display:grid;
+    grid-template-columns:46% 54%;
+    margin:48px auto;
+    width:min(92%,1120px);
+    border:1px solid var(--beige);
+    background:var(--white);
+    border-radius:8px;
+    overflow:clip;
+}
+aside {position:relative;background:var(--beige);min-height:560px}
+aside img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+aside p {position:absolute;bottom:0;left:0;margin:0;padding:32px 48px;color:var(--white);font:400 clamp(40px,4.4vw,64px)/1.08 'Playfair Display',serif;letter-spacing:-1px}
+section {min-width:0;align-self:center;padding:48px clamp(32px,5vw,80px);overflow-wrap:anywhere}
+.eyebrow {gap:16px;color:var(--wine);letter-spacing:2px;text-transform:uppercase;font:600 12px/16px Inter,sans-serif}
+.eyebrow::before {flex:0 0 32px;background:currentColor}
+h1,h2,h3,h4 {font-family:'Playfair Display',serif}
+h1 {font-size:48px;line-height:60px;font-weight:700;margin:8px 0 32px;letter-spacing:-1px}
+h2 {font-size:32px;line-height:40px;font-weight:700;margin:24px 0}
+h3 {font-size:24px;line-height:32px;font-weight:600}
+h4 {font-size:20px;line-height:28px;font-weight:600}
+section>form {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section>form>* {grid-column:1/-1;margin:0}
+.control-first_name,.control-last_name,.control-city,.control-country,.control-area,.control-building,.control-postal_code {grid-column:auto}
+label,button,.inline,section>p,section>form>p {font:500 14px/20px Inter,sans-serif}
+.field {display:flex;align-items:center;background:var(--white);border:1px solid var(--beige);border-radius:8px;margin-top:4px}
+.field:focus-within {border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+.field input {padding:8px 16px;min-width:0;width:100%;height:46px;border:0;background:transparent;color:inherit;font:inherit;border-radius:8px}
+.field input:focus {outline:none}
+input::placeholder {color:var(--gray);font-size:14px}
+input[type=checkbox] {accent-color:var(--wine);width:16px;height:16px;vertical-align:middle}
+button,.inline a {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:16px;border:1px solid var(--wine);border-radius:8px;padding:8px 16px;background:transparent;color:var(--wine);min-height:40px;text-decoration:none}
+section>form>button {margin-top:8px;background:var(--wine);color:var(--white);min-height:48px}
+section>form>button::after {content:"→";font-size:20px;font-weight:400}
+section>form>button:hover {background:var(--charcoal);border-color:var(--charcoal)}
+nav button:hover,.inline :is(a,button):hover {background:var(--wine);color:var(--white)}
+[data-show] {border:none;color:var(--charcoal);width:48px;height:44px;padding:8px;flex-shrink:0}
+[data-show]:hover {color:var(--wine)}
+svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round}
+input[type=password]+button .slash {display:none}
+section>form+p {text-align:center;margin:24px 0 0;font-weight:400}
+section>p a {font-weight:600}
+.notice,article {border:1px solid var(--beige);border-radius:8px;background:var(--ivory);padding:16px;margin:0 0 16px}
+.notice {border-left:4px solid var(--wine)}
+.inline {gap:8px;flex-wrap:wrap}
+footer {text-align:center;color:var(--charcoal);font-size:12px;line-height:16px;margin:24px}
+@media(max-width:1024px){
+    main {grid-template-columns:40% 60%;margin:32px auto}
+    section {padding:32px}
+    aside p {padding:24px;font-size:36px}
+    h1 {font-size:40px;line-height:48px}
+    .links {gap:16px}
+}
+@media(max-width:760px){
+    main {display:block;width:calc(100% - 32px);margin:24px auto}
+    nav {flex-wrap:wrap;padding:16px;justify-content:space-between}
+    .links {flex-wrap:wrap;gap:8px 16px}
+    .logo {font-size:24px;line-height:32px}
+    .logo span {font-size:8px;letter-spacing:1px}
+    aside {min-height:0;height:clamp(136px,35vw,208px)}
+    aside img {object-position:50% 26%}
+    aside p {display:none}
+    section {padding:24px}
+    h1 {font-size:32px;line-height:40px;margin-bottom:24px}
+    h2 {font-size:24px;line-height:32px}
+}
+@media(max-width:480px){
+    section {padding:24px 16px}
+    section>form {display:flex;flex-direction:column}
+    .links {font-size:13px;gap:8px 16px}
+    .links:has(form) {width:100%;justify-content:space-between}
+    nav button {padding:4px 8px}
+}
+
+/* Keep the account links usable as team modules come online. */
+.links {flex-wrap:wrap;justify-content:center}
+.control {min-width:0}
+@media(max-width:1024px){
+    nav {flex-wrap:wrap}
+    .links:has(form) {width:100%}
+}
+@media(max-width:480px){
+    .links:has(form) {justify-content:center}
+    main {overflow-wrap:anywhere}
+}
