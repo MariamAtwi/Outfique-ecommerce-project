@@ -1,23 +1,46 @@
 <?php
 /** @var array $product */
 ?>
+
 <article class="product-card">
 
-    <img src="<?= htmlspecialchars($product['image']) ?>"
-         alt="<?= htmlspecialchars($product['name']) ?>">
+    <a href="<?= $baseUrl ?>/shop/product.php?id=<?= (int)($product['id'] ?? 0) ?>"
+       style="text-decoration: none; color: inherit;">
 
-    <div class="product-info">
+        <img src="<?= htmlspecialchars($product['image'] ?? '') ?>"
+             alt="<?= htmlspecialchars($product['name']) ?>">
 
-        <p><?= htmlspecialchars($product['category']) ?></p>
+        <div class="product-info">
 
-        <h4><?= htmlspecialchars($product['name']) ?></h4>
+            <p><?= htmlspecialchars($product['category']) ?></p>
 
-        <span class="product-price">
+            <h4><?= htmlspecialchars($product['name']) ?></h4>
+
+           <span class="product-price">
+
+    <?php if (isset($product['sale_price']) &&
+              $product['sale_price'] < $product['price']): ?>
+
+        <del class="original-price">
             $<?= number_format($product['price'], 2) ?>
+        </del>
+
+        <span class="sale-price">
+            $<?= number_format($product['sale_price'], 2) ?>
         </span>
 
-        <p><?= htmlspecialchars($product['color']) ?></p>
+    <?php else: ?>
 
-    </div>
+        $<?= number_format($product['price'], 2) ?>
+
+    <?php endif; ?>
+
+</span>
+
+            <p><?= htmlspecialchars($product['color'] ?? '') ?></p>
+
+        </div>
+
+    </a>
 
 </article>

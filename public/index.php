@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'OUTFIQUE | Fashion • Style • You';
-
+require_once __DIR__ . '/../app/modules/catalog/services/CatalogService.php';
 require_once __DIR__ . '/../app/views/components/storefront_header.php';
 require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
 ?>
@@ -41,9 +41,9 @@ require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
             <h2>The New Edit</h2>
         </div>
 
-        <a href="<?= $baseUrl ?>/shop/new-arrivals.php">
-            VIEW ALL NEW IN &nearr;
-        </a>
+        <a href="<?= $baseUrl ?>/shop/index.php">
+    VIEW ALL NEW &nearr;
+</a>
     </div>
 
     <div class="product-grid">
@@ -51,40 +51,18 @@ require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
        
 
     <?php
-    $products = [
-        [
-            'name' => 'The Sculpted Blazer',
-            'category' => '01 / TAILORING',
-            'price' => 168,
-            'color' => 'Burgundy',
-            'image' => $baseUrl . '/assets/images/blazer.PNG'
-        ],
-        [
-            'name' => 'The Column Trouser',
-            'category' => '02 / TAILORING',
-            'price' => 128,
-            'color' => 'Espresso',
-            'image' => $baseUrl . '/assets/images/trousers.PNG'
-        ],
-        [
-            'name' => 'The Soft Drape Knit',
-            'category' => '03 / KNITWEAR',
-            'price' => 98,
-            'color' => 'Oat',
-            'image' => $baseUrl . '/assets/images/knit.PNG'
-        ],
-        [
-            'name' => 'The Fold Shoulder Bag',
-            'category' => '04 / ACCESSORIES',
-            'price' => 148,
-            'color' => 'Oxblood',
-            'image' => $baseUrl . '/assets/images/bag.PNG'
-        ]
-    ];
+    
+        $products = array_slice(CatalogService::getAllProducts(), 0, 4);
+    
 
-    foreach ($products as $product) {
-        include __DIR__ . '/../app/views/components/product_card.php';
-    }
+foreach ($products as $product) {
+
+    $product['image'] = !empty($product['image'])
+        ? $baseUrl . '/' . ltrim($product['image'], '/')
+        : '';
+
+    include __DIR__ . '/../app/views/components/product_card.php';
+}
     ?>
 
 </div>
