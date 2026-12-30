@@ -142,3 +142,13 @@ form > .actions { margin-top: var(--s3); }
 .toolbar > .field { flex: 1 1 200px; }
 
 .admin-nav form { margin-top: auto; display: grid; }
+
+.alert {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+  margin: 0;
+  max-width: min(360px, calc(100vw - 32px));
+  box-shadow: 0 4px 16px rgb(28 28 28 / 15%);
+}
