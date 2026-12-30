@@ -26,6 +26,8 @@ foreach ($addresses as $address):
 <h2 id="editor"><?= $editing?'Edit address':'Add address' ?></h2>
 <?php startForm('save'); ?>
 <input type="hidden" name="id" value="<?= $editing['id'] ?? 0 ?>">
+
+
 <?php foreach (ADDRESS_FIELDS as $key=>$length) {
     $optional=in_array($key,['building','postal_code','additional_info','delivery_notes']);
     inputBox($key,ucfirst(str_replace('_',' ',$key)).($optional?' (optional)':''),'text',$editing[$key] ?? '',!$optional,$length);
