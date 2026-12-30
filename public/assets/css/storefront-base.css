@@ -138,3 +138,129 @@ input, select, textarea {
         line-height: 28px;
     }
 }
+/* Product Details Page */
+
+.product-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+}
+
+.product-gallery img {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+}
+
+.product-description {
+    padding: 30px 0;
+}
+
+.product-description h1 {
+    font-size: 36px;
+    margin: 15px 0;
+}
+
+.product-description h2 {
+    font-size: 24px;
+    color: #702F3E;
+    margin-bottom: 20px;
+}
+
+.product-description p {
+    line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+    .product-details {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+}
+/* Product Options */
+
+.product-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 30px;
+    max-width: 400px;
+}
+
+.product-options label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.product-options select,
+.product-options input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d5d0ca;
+    background: transparent;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.product-options button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 15px;
+    background: #702F3E;
+    color: white;
+    font-size: 15px;
+}
+
+.product-options button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+/* Sale Prices */
+
+.original-price {
+    color: #999;
+    font-weight: 400;
+    margin-right: 8px;
+}
+
+.sale-price {
+    color: #702F3E;
+    font-weight: 700;
+}
+.filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 0;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #ddd;
+}
+
+.filter-bar select,
+.filter-bar input {
+    width: auto;
+    min-width: 140px;
+    max-width: 100%;
+    height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 14px;
+    color: #333;
+}
+
+.filter-bar button {
+    min-height: 44px;
+    padding: 10px 22px;
+}
+
+.filter-bar a {
+    color: #702F3E;
+    font-size: 14px;
+    text-decoration: underline;
+}

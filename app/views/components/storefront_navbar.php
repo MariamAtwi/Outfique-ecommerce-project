@@ -43,6 +43,6 @@ $baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
     <a href="<?= $baseUrl ?>/shop/category.php?category=men">Men</a>
     <a href="<?= $baseUrl ?>/shop/category.php?category=women">Women</a>
     <a href="<?= $baseUrl ?>/shop/category.php?category=kids">Kids</a>
-    <a href="<?= $baseUrl ?>/shop/best-sellers.php">Best Sellers</a>
+    <a href="<?= $baseUrl ?>/shop/bestsellers.php">Best Sellers</a>
     <a href="<?= $baseUrl ?>/shop/offers.php">Offers</a>
 </nav>
