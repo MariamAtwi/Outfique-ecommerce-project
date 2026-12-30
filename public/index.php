@@ -1,8 +1,8 @@
 <?php
 $pageTitle = 'OUTFIQUE | Fashion • Style • You';
 
-require_once __DIR__ . '/../app/views/components/header.php';
-require_once __DIR__ . '/../app/views/components/navbar.php';
+require_once __DIR__ . '/../app/views/components/storefront_header.php';
+require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
 ?>
 
 <main>
@@ -92,5 +92,5 @@ require_once __DIR__ . '/../app/views/components/navbar.php';
 </main>
 
 <?php
-require_once __DIR__ . '/../app/views/components/footer.php';
+require_once __DIR__ . '/../app/views/components/storefront_footer.php';
 ?>
