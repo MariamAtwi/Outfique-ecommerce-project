@@ -7,7 +7,7 @@ $old=$_SESSION['delivery'] ?? [];
 startPage('Checkout');
 [$items,$quote]=bag();
 ?>
-<form class="columns" method="post" action="<?=e(BASE)?>/actions/orders/checkout.php">
+<form class="columns" method="post" action="<?=e(basePath())?>/actions/orders/checkout.php">
 <section><?php postFields() ?>
 <input type="hidden" name="origin" value="checkout">
 <input type="hidden" name="checkout_key" value="<?=CheckoutService::review($items,$quote)?>">

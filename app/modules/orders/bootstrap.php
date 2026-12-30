@@ -8,6 +8,11 @@ foreach (['models','services'] as $folder) {
     foreach (glob(__DIR__."/$folder/*.php") as $file) require_once $file;
 }
 
+function basePath(): string {
+    $prefix = strstr($_SERVER['SCRIPT_NAME'] ?? '', '/public/', true);
+    return $prefix === false ? '' : '/' . trim($prefix . '/public', '/');
+}
+
 function connect(string $database = ''): PDO {
     $cfg = require __DIR__.'/../../config/local.php';
     $database = $database ?: $cfg['db_name'];
@@ -72,8 +77,6 @@ if (PHP_SAPI !== 'cli') {
     $_SESSION['orders_token'] ??= bin2hex(random_bytes(32));
     header('Cache-Control: no-store');
     header('Content-Type: text/html; charset=utf-8');
-    $prefix = strstr($_SERVER['SCRIPT_NAME'],'/public/',true);
-    define(__NAMESPACE__.'\\BASE', $prefix===false ? '' : '/'.trim($prefix.'/public','/'));
     set_exception_handler(function ($error) {
         http_response_code($error instanceof DomainException ? 403 : 503);
         echo $error instanceof DomainException ? 'Access denied or order unavailable.' : 'Store services are temporarily unavailable.';

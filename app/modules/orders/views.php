@@ -1,7 +1,7 @@
 <?php
 namespace Orders;
 
-function e($value): string {
+function e(string|int|float|null $value): string {
     return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 }
 
@@ -15,20 +15,20 @@ function handle(string $action): void {
     } catch (\Throwable) {
         $_SESSION['order_notice']='Unable to complete this request. Check your orders before retrying.';
     }
-    header('Location: '.BASE.$target,true,303);
+    header('Location: '.basePath().$target,true,303);
     exit;
 }
 
 function guard(bool $admin=false): int {
     if (empty($_SESSION['user_id'])) {
-        header('Location: '.BASE.($admin?'/admin':'/auth').'/login.php');
+        header('Location: '.basePath().($admin?'/admin':'/auth').'/login.php');
         exit;
     }
     return actor($admin);
 }
 
 function startPage(string $title,bool $admin=false): void {
-    $base=e(BASE);
+    $base=e(basePath());
     $count=array_sum($_SESSION['bag'] ?? []);
     ?>
     <!doctype html>
@@ -69,13 +69,13 @@ function product(array $item,bool $edit=false,string $currency=PricingService::C
     ?>
     <article class="product">
     <?php if (preg_match('~^(?:uploads/products|assets/images)/[a-zA-Z0-9_./-]+$~D',$path) && !str_contains($path,'..')): ?>
-    <img src="<?=e(BASE.'/'.$path)?>" alt="<?=e($item['product_name'])?>">
+    <img src="<?=e(basePath().'/'.$path)?>" alt="<?=e($item['product_name'])?>">
     <?php else: ?><span class="placeholder" aria-hidden="true">O</span><?php endif ?>
     <div><h4><?=e($item['product_name'])?></h4>
     <p><?=e($item['size'].' / '.$item['color'])?></p>
     <?=e($currency)?> <?=e(is_int($price)?PricingService::decimal($price):$price)?> × <?=$qty?>
     <?php if ($edit): ?>
-    <form class="controls" method="post" action="<?=e(BASE)?>/actions/orders/cart.php">
+    <form class="controls" method="post" action="<?=e(basePath())?>/actions/orders/cart.php">
     <?php postFields() ?><input type="hidden" name="variant_id" value="<?=(int)$item['variant_id']?>">
     <input aria-label="Quantity" type="number" name="quantity" min="1" max="<?=min(999,$item['stock'])?>" value="<?=$qty?>" required>
     <button class="secondary" name="action" value="update">Update</button>
@@ -89,7 +89,7 @@ function bag(): array {
         $items=CartService::items();
         if (!$items) {
             echo '<section class="empty"><h2>Your bag is empty</h2><p>Explore the collection to find your next piece.</p>
-                <a class="button" href="'.e(BASE).'/shop/">Continue Shopping</a></section>';
+                <a class="button" href="'.e(basePath()).'/shop/">Continue Shopping</a></section>';
             finish();
             exit;
         }
@@ -105,7 +105,7 @@ function bag(): array {
         foreach ($_SESSION['bag'] as $id=>$qty) {
             try { product(CartService::item($id,$qty),true); }
             catch (\DomainException) {
-                echo '<form method="post" action="'.e(BASE).'/actions/orders/cart.php">';
+                echo '<form method="post" action="'.e(basePath()).'/actions/orders/cart.php">';
                 postFields();
                 echo '<input type="hidden" name="variant_id" value="'.(int)$id.'">
                     <button name="action" value="remove">Remove unavailable variant #'.(int)$id.'</button></form>';
@@ -120,6 +120,6 @@ function coupon(): void {
     ?>
     <label>Coupon code<input name="code" maxlength="40" value="<?=e($_SESSION['coupon'] ?? '')?>"></label>
     <button class="secondary" name="action" value="coupon" formnovalidate
-        formaction="<?=e(BASE)?>/actions/orders/cart.php">Apply coupon</button>
+        formaction="<?=e(basePath())?>/actions/orders/cart.php">Apply coupon</button>
     <?php if (!empty($_SESSION['coupon'])): ?><p>Clear the code and apply to remove it.</p><?php endif;
 }

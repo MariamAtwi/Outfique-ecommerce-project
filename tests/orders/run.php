@@ -3,7 +3,7 @@ namespace Orders;
 if (PHP_SAPI!=='cli') exit;
 require __DIR__.'/../../app/modules/orders/bootstrap.php';
 
-function check($ok,string $label): void {
+function check(bool $ok,string $label): void {
     if (!$ok) throw new \RuntimeException($label);
     echo "PASS $label\n";
 }
@@ -93,7 +93,19 @@ check(count($data['history'])===5 && $data['order']['payment_status']==='paid'
     && count(OrderModel::listing(3,true,'Buyer','delivered',1))===1,'delivery, tracking and search');
 
 require __DIR__.'/../../app/modules/orders/views.php';
-define(__NAMESPACE__.'\\BASE','/public');
+require_once __DIR__.'/../../app/modules/orders/listing.php';
+require_once __DIR__.'/../../app/modules/orders/details.php';
+$_SESSION['user_id']=2;
+$_GET=['id'=>$id];
+denied(fn()=>renderOrderListing(admin: true), 'customer denied admin listing');
+denied(fn()=>renderOrderDetails(admin: true), 'customer denied admin details');
+denied(fn()=>renderOrderDetails(admin: false, success: true), 'foreign confirmation denied');
+$_SERVER['SCRIPT_NAME']='/cart/index.php';
+check(basePath()==='', 'document root path');
+$_SERVER['SCRIPT_NAME']='/Outfique-ecommerce-project/public/cart/index.php';
+check(basePath()==='/Outfique-ecommerce-project/public', 'WAMP subdirectory path');
+$_SERVER['SCRIPT_NAME']='/public/cart/index.php';
+check(basePath()==='/public', 'public path');
 $_SESSION['orders_token']=bin2hex(random_bytes(32));
 CartService::change('add',$line);
 $_GET=['id'=>$id,'product_id'=>1];

@@ -7,7 +7,7 @@ if (isset($_GET['product_id'])) {
     if ($variants) {
         product(CartService::item($variants[0]['id'],1));
         ?>
-        <form class="controls" action="<?=e(BASE)?>/actions/orders/cart.php" method="post">
+        <form class="controls" action="<?=e(basePath())?>/actions/orders/cart.php" method="post">
         <?php postFields() ?>
         <label>Size / Color<select name="variant_id">
         <?php foreach ($variants as $v): ?><option value="<?=$v['id']?>"><?=e($v['size'].' / '.$v['color'])?></option><?php endforeach ?>
@@ -21,11 +21,11 @@ if (isset($_GET['product_id'])) {
 ?>
 <div class="columns"><section><h2>Items (<?=array_sum($_SESSION['bag'])?>)</h2>
 <?php foreach ($items as $item) product($item,true); ?>
-<form class="row" method="post" action="<?=e(BASE)?>/actions/orders/cart.php">
-<?php postFields() ?><a href="<?=e(BASE)?>/shop/">Continue Shopping</a>
+<form class="row" method="post" action="<?=e(basePath())?>/actions/orders/cart.php">
+<?php postFields() ?><a href="<?=e(basePath())?>/shop/">Continue Shopping</a>
 <button class="link" name="action" value="clear">Clear bag</button></form></section>
 <aside><h3>Order summary</h3>
-<form method="post" action="<?=e(BASE)?>/actions/orders/cart.php"><?php postFields(); coupon(); ?></form>
+<form method="post" action="<?=e(basePath())?>/actions/orders/cart.php"><?php postFields(); coupon(); ?></form>
 <?php summary($quote) ?>
-<a class="button" href="<?=e(BASE)?>/checkout/">Proceed to Checkout</a></aside></div>
+<a class="button" href="<?=e(basePath())?>/checkout/">Proceed to Checkout</a></aside></div>
 <?php finish();
