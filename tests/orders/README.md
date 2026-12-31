@@ -1,6 +1,6 @@
 # Member 3 integration report
 
-Reviewed GitHub main at `56b6aa7` on 2026-12-31. See the [shared installation guide](../../database/INSTALL.md). The comparison uses the independent demo as a reference and the shared schema as the installation target.
+Card checkout is based on GitHub main at `34edd0d` on 2026-12-31. See the [shared installation guide](../../database/INSTALL.md). The comparison uses the independent demo as a reference and the shared schema as the installation target.
 
 ## Schema comparison
 
@@ -17,7 +17,7 @@ All shared order references use INT UNSIGNED primary keys. The demo had six fore
 | sizes and colors | name(50) | Unique names, sizes reduced to 30, colors remain 50. Both gain is_active. Sizes gain unsigned sort_order and colors require hex_code CHAR(7). |
 | product_variants | product_id, size_id, color_id, stock INT UNSIGNED | Each ID references products, sizes or colors respectively. Unique combination and unique sku(80), stock_quantity INT UNSIGNED default 0, is_active and updated_at DATETIME. Checkout locks rows and decrements stock. Cancellation restores it once. |
 | coupons | code(40), active, nullable expiration, usage_limit, used_count, min_subtotal, kind, amount | code VARCHAR(50) UNIQUE, is_active BOOLEAN, required starts_at and expires_at DATETIME, nullable max_uses INT UNSIGNED, minimum_order and discount_value DECIMAL(10,2), discount_type ENUM(fixed,percentage). Lock the coupon during checkout and count linked orders. Cancellations retain usage. |
-| orders | Customer, coupon, checkout key, currency, delivery snapshot, amounts, COD payment, status and timestamps | Same columns and types. user_id references users and nullable coupon_id references coupons. No live address dependency. Unique checkout key and amount checks retained. |
+| orders | Customer, coupon, checkout key, currency, delivery snapshot, amounts, COD payment, status and timestamps | The payment_method enum adds card alongside cash_on_delivery. user_id references users and nullable coupon_id references coupons. No live address dependency. Unique checkout key and amount checks retained. |
 | order_items | Variant and order IDs, product, image, size, color, quantity, unit price and subtotal | Same columns and types. order_id references orders and variant_id references product_variants. One line per variant per order. Keep referenced variants when retiring inventory. |
 | order_status_history | Order, old and new status, actor and timestamp | Same columns and types. order_id references orders and changed_by references users. |
 | Shopping cart | Session | No SQL table required. Orders synchronizes bag for Catalog and cart for Accounts. Sign-in retains products while rotating identity and clearing coupon and delivery state. |
@@ -29,11 +29,17 @@ Run `php tests/orders/run.php` from the checkout root with a configured local My
 ## Verification on WampServer
 
 - A separate clean installation with only the official SQL and seeds matched the local installation across 13 tables, 109 columns, 38 indexes, 13 foreign keys and 5 check constraints. The original 322152e base lacked a coupon schema. The subsequent 56b6aa7 team definition superseded the provisional local table. An isolated rehearsal and approved in-place migration preserved the linked order and the single redemption.
-- 56 automated checks passed, including date windows, caps, minimum order, usage, role and ownership enforcement, CSRF, inactive variants and attributes, shipping boundary, saved addresses, forced rollback, duplicate checkout, cancellation, stock restoration, delivery, tracking, order search and seven shared layouts.
+- The original 56 automated checks passed, including date windows, caps, minimum order, usage, role and ownership enforcement, CSRF, inactive variants and attributes, shipping boundary, saved addresses, forced rollback, duplicate checkout, cancellation, stock restoration, delivery, tracking, order search and seven shared layouts.
 - WAMP verification covered registration, guest bag retention on sign-in, coupon checkout, administrator confirmation and customer access to order history. After migration the spent coupon was rejected and a fresh coupon applied successfully. The final browser run reused the confirmed order.
 - Headless Edge exercised cart, checkout, success, customer list and details, admin list and details through localhost at 320, 768 and 1280 pixels. All 21 checks passed with local styles, scripts and the seeded product image. External font requests were blocked during browser automation. No concurrent last-unit stress test was performed.
 - PHP syntax passed on 120 tracked PHP files. Intelephense 1.18.5 returned zero diagnostics on 26 Member 3 PHP files.
 - Customers can cancel their own pending orders. Delivery settles cash on delivery. The storefront filters disabled sizes and colors. The cart also checks parent category and product visibility.
+
+## Simulated card checkout
+
+Use the card buttons on checkout for sample data. Check that changing to cash clears and hides all card inputs, invalid fields block submission, and Test decline leaves stock and the bag intact. The browser fields have no submission names. Inspect only the request field names and verify that payment and an opaque simulation token are the only payment fields for card checkout. Avoid capturing card values in logs or screenshots.
+
+The suite passed 83 checks including 27 for payment behavior. It covers invalid, stale, cross-user and reused tokens, both successful test brands, displayed payment labels and status transitions. The token authorizes a sandbox scenario only. A browser user can select either success or failure. No real funds are collected or refunded. Cancellation keeps the original paid simulation status and restores stock. Cash on Delivery remains the default.
 
 ## Remaining team dependencies
 

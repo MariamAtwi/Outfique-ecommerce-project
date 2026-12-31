@@ -1,6 +1,6 @@
 # OUTFIQUE development database
 
-Use MySQL 8.0.16 or newer with InnoDB and PHP 8.2+ with PDO MySQL and mbstring. Use the application, images and SQL from the same checkout. Never import sample data into production.
+Use the schema and application files from the same checkout. This checkout includes the Member 3 card simulation migration. The paths in the import table are relative to the database directory. Each teammate runs their own local MySQL database. Pulling Git changes does not copy database rows, accounts or local credentials.
 
 ## Choose the target first
 
@@ -42,18 +42,32 @@ The empty review and contact schema placeholders require no import. The sample d
 
 ## Existing development database
 
-Compare SHOW CREATE TABLE output with the shared definitions first. CREATE TABLE IF NOT EXISTS cannot upgrade older layouts. Stop if products use price instead of base_price, required slugs or SKUs are missing, or referenced IDs differ from INT UNSIGNED. Arrange a separate data-preserving migration for those cases.
+### Upgrade an existing cash-only orders table
 
-- For matching account and catalog tables missing coupons or orders, run only missing schema steps 4 and 5 in order. Check existing partial tables first. MySQL DDL can commit immediately.
-- For the shared 14-product baseline run only steps 10 and 11. For an expanded catalog missing photos run step 11 only. These two seeds use the selected database and can be repeated sequentially. Do not run concurrent imports. Step 10 leaves existing product slugs and their inventory alone. Step 11 skips products with images and paths already assigned. Neither script repairs conflicting custom records.
-- For an already complete installation, run verification only. Do not replay the baseline to reset inventory.
+Fresh installations already include both methods in `schema/05_create_orders.sql`. Existing installations need the migration because CREATE TABLE IF NOT EXISTS skips existing tables.
 
-Example for steps 10 and 11 from the project root after checking the connection and backup:
+1. Stop checkout activity. Back up the database outside the repository and web root. For example, from the MySQL tools directory, substitute your own database administrator and a new private output path. The password prompt avoids recording a password in shell history.
 
-```sh
-mysql -h 127.0.0.1 -P "$PORT" -u "$DB_USER" -p "$DB" < database/seeds/05_catalog_expansion.sql &&
-mysql -h 127.0.0.1 -P "$PORT" -u "$DB_USER" -p "$DB" < database/seeds/06_catalog_images.sql
+```text
+mysqldump -u USER -p --single-transaction --routines --events --triggers --no-tablespaces --set-gtid-purged=OFF --result-file=PRIVATE_PATH.sql clothing_store_db
 ```
+
+2. Restore that backup into a new isolated database first. Verify that the dump has no USE or CREATE DATABASE statements pointing back to the live database. Select the restored database in phpMyAdmin and run these checks before and after migration.
+
+```sql
+SELECT DATABASE();
+SHOW CREATE TABLE orders;
+SELECT payment_method, payment_status, COUNT(*) AS orders_count, SUM(total) AS total
+FROM orders GROUP BY payment_method, payment_status;
+```
+
+3. If payment_method is already ENUM('cash_on_delivery','card') with cash_on_delivery as the default, skip the migration. Only proceed for the original non-null ENUM('cash_on_delivery') with the same default. Stop for any other definition.
+4. With the restored database selected, import [01_card_payment.sql](migrations/01_card_payment.sql). It extends only orders.payment_method. Check the new enum, unchanged payment_status, rows, totals and foreign keys. MySQL DDL commits implicitly. Do not remove the card value after card orders exist.
+5. After a successful rehearsal, select clothing_store_db explicitly, repeat the checks and import the same migration once. Verify the results before enabling checkout. If any check fails, stop and keep the backup. Never rerun seeds as part of this migration.
+
+The card option is an educational simulation. Use the Visa, Mastercard or Test decline buttons to fill the designated samples. Never enter real payment details. The server accepts a single-use scenario token scoped to the current customer and checkout for ten minutes. No payment gateway is connected. A simulated approval records card and paid. Cash remains unpaid until delivery.
+
+## Local access and verification
 
 ## Verify before changing the sample data
 

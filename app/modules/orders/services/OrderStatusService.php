@@ -24,8 +24,8 @@ final class OrderStatusService {
                     query('UPDATE product_variants SET stock_quantity=stock_quantity+? WHERE id=?',[$item['quantity'],$item['variant_id']]);
                 }
             }
-            query('UPDATE orders SET status=?,payment_status=? WHERE id=?',
-                [$next,$next==='delivered'?'paid':'unpaid',$id]);
+            query("UPDATE orders SET status=?,payment_status=IF(payment_method='cash_on_delivery' AND ?='delivered','paid',payment_status) WHERE id=?",
+                [$next,$next,$id]);
             OrderModel::history($id,$old,$next,$user);
         });
     }

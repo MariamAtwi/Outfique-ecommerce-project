@@ -37,6 +37,40 @@ final class CheckoutService {
         return $_SESSION['checkout_key'] ??= bin2hex(random_bytes(32));
     }
 
+    // Only opaque test scenarios cross the browser boundary. No real authorization.
+    static function simulation(string $key): array {
+        $tokens=[];
+        foreach (['visa','mastercard','decline'] as $scenario) {
+            $tokens[$scenario]=bin2hex(random_bytes(24));
+        }
+        $_SESSION['card_simulation']=[
+            'key'=>$key, 'user'=>actor(), 'expires'=>time()+600, 'tokens'=>$tokens
+        ];
+        return $tokens;
+    }
+
+    private static function payment(array $input,string $key,int $user): array {
+        $method=$input['payment'] ?? null;
+        if ($method==='cash_on_delivery' && !isset($input['simulation'])) {
+            return [$method,'unpaid'];
+        }
+        $test=$_SESSION['card_simulation'] ?? null;
+        $token=$input['simulation'] ?? null;
+        if ($method!=='card' || !is_string($token) || !$test || $test['expires']<=time()
+            || $test['user']!==$user || !hash_equals($test['key'],$key)) {
+            throw new \DomainException('Choose a payment method and review your checkout again.');
+        }
+        $scenario=array_search($token,$test['tokens'],true);
+        unset($_SESSION['card_simulation']);
+        if ($scenario==='decline') {
+            throw new \DomainException('Simulated payment declined. No order was placed. Try another test card.');
+        }
+        if (!in_array($scenario,['visa','mastercard'],true)) {
+            throw new \DomainException('Invalid test payment. Please review your order.');
+        }
+        return ['card','paid'];
+    }
+
     static function place(array $input): int {
         $user=actor();
         $key=field($input,'checkout_key');
@@ -44,22 +78,23 @@ final class CheckoutService {
             throw new \DomainException('Review your bag before placing another order.');
         }
         $delivery=self::delivery($input,$user);
-        $id=transaction(function () use($user,$delivery,$key) {
+        [$method,$status]=self::payment($input,$key,$user);
+        $id=transaction(function () use($user,$delivery,$key,$method,$status) {
             $items=CartService::items(true);
             $q=PricingService::quote($items,$_SESSION['coupon'] ?? '',true);
             if (self::review($items,$q)!==$key) throw new \DomainException('Your bag changed. Review the updated total.');
             query('INSERT INTO orders(user_id,checkout_key,currency,coupon_id,full_name,phone,city,shipping_address,
-                subtotal,discount,shipping_fee,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                subtotal,discount,shipping_fee,total,payment_method,payment_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 [$user,$key,PricingService::CURRENCY,$q['coupon'],...array_values($delivery),
                 PricingService::decimal($q['subtotal']),PricingService::decimal($q['discount']),
-                PricingService::decimal($q['shipping']),PricingService::decimal($q['total'])]);
+                PricingService::decimal($q['shipping']),PricingService::decimal($q['total']),$method,$status]);
             $id=(int)db()->lastInsertId();
             foreach ($items as $item) OrderItemModel::insert($id,$item);
             OrderModel::history($id,null,'pending',$user);
             return $id;
         });
         CartService::change('clear',[]);
-        unset($_SESSION['delivery']);
+        unset($_SESSION['delivery'],$_SESSION['card_simulation']);
         return $id;
     }
 }

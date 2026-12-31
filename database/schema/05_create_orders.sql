@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS orders (
     discount DECIMAL(10,2) NOT NULL DEFAULT 0,
     shipping_fee DECIMAL(10,2) NOT NULL DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
-    payment_method ENUM('cash_on_delivery')
+    payment_method ENUM('cash_on_delivery','card')
         NOT NULL DEFAULT 'cash_on_delivery',
     payment_status ENUM('unpaid', 'paid')
         NOT NULL DEFAULT 'unpaid',

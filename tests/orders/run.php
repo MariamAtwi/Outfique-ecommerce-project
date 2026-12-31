@@ -96,7 +96,28 @@ $q=PricingService::quote($items,'SAVE');
 check($q['total']===5886,'updated quantity and rounded discount');
 denied(fn()=>CheckoutService::delivery([],1),'required fields');
 denied(fn()=>CheckoutService::delivery(['address_id'=>'1'],2),'address ownership');
-$form=['checkout_key'=>CheckoutService::review($items,$q),'address_id'=>'1'];
+$form=['checkout_key'=>CheckoutService::review($items,$q),'address_id'=>'1','payment'=>'cash_on_delivery'];
+$testKey=$form['checkout_key'];
+$card=['payment'=>'card']+$form;
+denied(fn()=>CheckoutService::place(['payment'=>'wire']+$form),'unsupported method');
+denied(fn()=>CheckoutService::place($card),'missing simulation');
+denied(fn()=>CheckoutService::place(['simulation'=>'paid']+$card),'forged paid result');
+$tests=CheckoutService::simulation($testKey);
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['visa']]+$form),'cash cannot include card result');
+denied(fn()=>CheckoutService::place(['simulation'=>'approved']+$card),'reject arbitrary token');
+$tests=CheckoutService::simulation('different checkout');
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['visa']]+$card),'wrong checkout binding');
+$tests=CheckoutService::simulation($testKey);
+$_SESSION['card_simulation']['expires']=time()-1;
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['visa']]+$card),'expired simulation');
+$tests=CheckoutService::simulation($testKey);
+$_SESSION['card_simulation']['user']=2;
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['visa']]+$card),'wrong buyer binding');
+$tests=CheckoutService::simulation($testKey);
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['decline']]+$card),'declined simulation');
+denied(fn()=>CheckoutService::place(['simulation'=>$tests['visa']]+$card),'consumed simulation');
+check(stock()===6 && !query('SELECT COUNT(*) FROM orders')->fetchColumn()
+    && $_SESSION['bag'][1]===3 && $_SESSION['coupon']==='SAVE','failed payment leaves checkout intact');
 db()->exec("CREATE TRIGGER reject_history BEFORE INSERT ON order_status_history FOR EACH ROW
  BEGIN IF @reject=1 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='test failure'; END IF; END");
 db()->exec('SET @reject=1');
@@ -105,6 +126,8 @@ catch (\PDOException $e) { check($e->getCode()==='45000' && stock()===6 && !empt
     && !query('SELECT COUNT(*) FROM orders')->fetchColumn(),'rollback'); }
 db()->exec('SET @reject=0');
 $id=CheckoutService::place($form);
+$cash=OrderService::details($id,false)['order'];
+check($cash['payment_method']==='cash_on_delivery' && $cash['payment_status']==='unpaid','COD starts unpaid');
 check(stock()===3 && !CartService::items() && OrderService::details($id,false)['order']['total']==='58.86','checkout');
 denied(fn()=>CheckoutService::place($form),'duplicate');
 denied(fn()=>PricingService::quote($items,'SAVE'),'usage limit');
@@ -152,6 +175,41 @@ foreach (['cart/index','checkout/index','checkout/success','account/orders/index
     check(str_contains($html,'</html>') && !str_contains($html,'<script>alert'),"render $path");
     check(str_contains($html,'/assets/css/orders.css') && str_contains($html,'/assets/js/cart.js')
         && str_contains($html,str_starts_with($path,'admin')?'admin-sidebar':'site-header'),"shared layout $path");
+}
+foreach (['visa','mastercard'] as $brand) {
+    $_SESSION['user_id']=1;
+    CartService::change('clear',[]);
+    CartService::change('add',$line);
+    $initial=stock();
+    $items=CartService::items();
+    $key=CheckoutService::review($items,PricingService::quote($items,''));
+    $tokens=CheckoutService::simulation($key);
+    $input=['payment'=>'card','checkout_key'=>$key,'simulation'=>$tokens[$brand],'address_id'=>'1'];
+    $cardId=CheckoutService::place($input);
+    $paid=OrderService::details($cardId,false)['order'];
+    check($paid['payment_method']==='card' && $paid['payment_status']==='paid'
+        && stock()===$initial-1 && !CartService::items(),"paid $brand checkout");
+    denied(fn()=>CheckoutService::place($input),"duplicate $brand");
+    $_GET=['id'=>$cardId];
+    foreach ([[false,true],[false,false],[true,false]] as [$admin,$success]) {
+        $_SESSION['user_id']=$admin?3:1;
+        ob_start();
+        renderOrderDetails($admin,$success);
+        $html=ob_get_clean();
+        check(str_contains($html,'Credit/Debit Card (simulated)') && str_contains($html,'Paid'),
+            "$brand payment on ".($admin?'admin details':($success?'confirmation':'customer details')));
+    }
+    if ($brand==='visa') {
+        $_SESSION['user_id']=1;
+        OrderStatusService::change($cardId,'cancelled',false);
+        check(stock()===$initial && OrderService::details($cardId,false)['order']['payment_status']==='paid',
+            'cancellation restores stock and preserves original simulated payment');
+    } else {
+        foreach (['confirmed','processing','shipped','delivered'] as $next) {
+            OrderStatusService::change($cardId,$next,true);
+            check(OrderService::details($cardId,true)['order']['payment_status']==='paid',"paid through $next");
+        }
+    }
 }
 foreach (glob("$root/seeds/*.sql") as $file) importSql($file);
 $variant=query("SELECT v.id FROM product_variants v JOIN products p ON p.id=v.product_id
