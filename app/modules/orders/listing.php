@@ -33,5 +33,5 @@ function renderOrderListing(bool $admin): void {
     if ($step<0?$page>1:count($rows)>10): ?>
     <a href="?<?=e(http_build_query(['page'=>$page+$step,'q'=>$search,'status'=>$status]))?>"><?=$label?></a>
     <?php endif; endforeach ?></div>
-    <?php finish();
+    <?php finish($admin);
 }

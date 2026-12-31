@@ -2,6 +2,7 @@
   <a class="admin-brand" href="<?= url('admin/index.php') ?>">OUTFIQUE<small>Admin panel</small></a>
   <nav class="admin-nav">
   <a href="<?= url('admin/index.php') ?>">Dashboard</a>
+  <a href="<?= url('admin/orders/index.php') ?>">Orders</a>
   <a href="<?= url('admin/products/index.php') ?>">Products</a>
   <a href="<?= url('admin/inventory/index.php') ?>">Inventory</a>
   <a href="<?= url('admin/categories/index.php') ?>">Categories</a>

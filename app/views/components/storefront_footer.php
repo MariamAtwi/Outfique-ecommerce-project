@@ -1,5 +1,7 @@
 <?php
-$baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
+$baseUrl = $baseUrl ?? BASE_URL;
+$accountPath = empty($_SESSION['user_id']) ? 'auth/login.php'
+    : (($_SESSION['role'] ?? '') === 'admin' ? 'admin/index.php' : 'account/profile.php');
 ?>
 <footer class="site-footer">
     <div class="container footer-grid">
@@ -20,7 +22,7 @@ $baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
 
         <div class="footer-links">
             <h4>Customer Care</h4>
-            <a href="<?= $baseUrl ?>/account/">My Account</a>
+            <a href="<?= escape(url($accountPath)) ?>">My Account</a>
             <a href="<?= $baseUrl ?>/about.php">About Us</a>
             <a href="<?= $baseUrl ?>/contact.php">Contact Us</a>
         </div>

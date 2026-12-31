@@ -29,26 +29,36 @@ function guard(bool $admin=false): int {
 }
 
 function startPage(string $title,bool $admin=false): void {
-    $base=e(basePath());
-    $count=array_sum($_SESSION['bag'] ?? []);
+    $components=__DIR__.'/../../views/components';
+    $baseUrl=basePath();
+    $pageTitle=$title.' | OUTFIQUE';
+    if ($admin) {
+        require $components.'/admin_header.php';
+    } else {
+        require $components.'/storefront_header.php';
+        require $components.'/storefront_navbar.php';
+    }
     ?>
-    <!doctype html>
-    <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title><?=e($title)?> | OUTFIQUE</title>
-    <link rel="stylesheet" href="<?=$base?>/assets/css/orders.css">
-    <script defer src="<?=$base?>/assets/js/cart.js"></script></head>
-    <body class="orders"><header><nav><a class="brand" href="<?=$base?>/">OUTFIQUE</a>
-    <?php if ($admin): ?><a href="<?=$base?>/admin/orders/">Order management</a>
-    <?php else: ?><a href="<?=$base?>/shop/">Shop</a><a href="<?=$base?>/account/orders/">My orders</a>
-    <a href="<?=$base?>/cart/">Bag (<?=$count?>)</a><?php endif ?></nav></header>
-    <main><small><?=$admin?'Administration':'OUTFIQUE / Boutique'?></small><h1><?=e($title)?></h1>
+    <link rel="stylesheet" href="<?=e($baseUrl)?>/assets/css/orders.css">
+    <script defer src="<?=e($baseUrl)?>/assets/js/cart.js"></script>
+    <div class="orders">
+    <?php if (!$admin): ?>
+    <nav aria-label="Shopping and orders">
+        <a href="<?=e($baseUrl)?>/shop/">Shop</a>
+        <a href="<?=e($baseUrl)?>/account/orders/">My orders</a>
+        <a href="<?=e($baseUrl)?>/cart/">Bag (<?=array_sum($_SESSION['bag'] ?? [])?>)</a>
+    </nav>
+    <?php endif ?>
+    <<?=$admin?'div':'main'?> class="order-content"><small><?=$admin?'Administration':'OUTFIQUE / Boutique'?></small><h1><?=e($title)?></h1>
     <?php if (isset($_SESSION['order_notice'])): ?>
     <p role="alert"><?=e($_SESSION['order_notice'])?></p>
     <?php unset($_SESSION['order_notice']); endif;
 }
 
-function finish(): void {
-    echo '</main><footer>OUTFIQUE &nbsp; / &nbsp; Cash on delivery</footer></body></html>';
+function finish(bool $admin=false): void {
+    echo $admin ? '</div></div>' : '</main></div>';
+    $baseUrl=basePath();
+    require __DIR__.'/../../views/components/'.($admin?'admin':'storefront').'_footer.php';
 }
 
 function postFields(): void {

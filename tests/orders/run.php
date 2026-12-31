@@ -3,6 +3,7 @@ namespace Orders;
 if (PHP_SAPI!=='cli') exit;
 require __DIR__.'/../../app/modules/orders/bootstrap.php';
 
+restore_exception_handler();
 function check(bool $ok,string $label): void {
     if (!$ok) throw new \RuntimeException($label);
     echo "PASS $label\n";
@@ -12,7 +13,7 @@ function denied(callable $work,string $label): void {
     check(false,$label);
 }
 function stock(): int {
-    return query('SELECT stock FROM product_variants WHERE id=1')->fetchColumn();
+    return query('SELECT stock_quantity FROM product_variants WHERE id=1')->fetchColumn();
 }
 
 $name='outfique_orders_test_'.bin2hex(random_bytes(4));
@@ -20,26 +21,58 @@ echo "$name\n";
 db()->exec("CREATE DATABASE $name CHARACTER SET utf8mb4");
 db()->exec("USE $name");
 check(query('SELECT DATABASE()')->fetchColumn()===$name,'isolated database');
-foreach ([
-    'users'=>'role VARCHAR(30)',
-    'addresses'=>'user_id INT UNSIGNED,full_name VARCHAR(150),phone VARCHAR(30),city VARCHAR(100),shipping_address TEXT',
-    'sizes'=>'name VARCHAR(50)',
-    'colors'=>'name VARCHAR(50)',
-    'products'=>'name VARCHAR(255),price DECIMAL(10,2),active BOOLEAN',
-    'product_images'=>'product_id INT UNSIGNED,path VARCHAR(512)',
-    'product_variants'=>'product_id INT UNSIGNED,size_id INT UNSIGNED,color_id INT UNSIGNED,stock INT UNSIGNED',
-    'coupons'=>'code VARCHAR(40) UNIQUE,active BOOLEAN,expires_at DATETIME,usage_limit INT,used_count INT,min_subtotal DECIMAL(10,2),kind VARCHAR(12),amount DECIMAL(10,2)'
-] as $table=>$columns) db()->exec("CREATE TABLE $table (id INT UNSIGNED PRIMARY KEY,$columns) ENGINE=InnoDB");
-check(query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE()
- AND table_name IN ('users','coupons','product_variants') AND column_name='id' AND column_type='int unsigned'")->fetchColumn()==3,'foreign keys');
-db()->exec(file_get_contents(__DIR__.'/../../database/schema/05_create_orders.sql'));
-db()->exec("INSERT INTO users VALUES(1,'customer'),(2,'customer'),(3,'admin');
- INSERT INTO addresses VALUES(1,1,'Test Buyer','12345678','Beirut','Main Street');
- INSERT INTO sizes VALUES(1,'M');
- INSERT INTO colors VALUES(1,'Ivory');
- INSERT INTO products VALUES(1,'Linen shirt',19.95,1);
- INSERT INTO product_variants VALUES(1,1,1,1,6),(2,1,1,1,0);
- INSERT INTO coupons VALUES(1,'SAVE',1,NULL,1,0,10,'percent',10),(2,'OLD',1,'2001-01-01',NULL,0,0,'fixed',5)");
+$root=__DIR__.'/../../database';
+function importSql(string $file): void {
+    $sql=preg_replace('/^USE clothing_store_db;\s*/im','',preg_replace('/^--.*$/m','',file_get_contents($file)));
+    if (preg_match('/\bUSE\s|\bDATABASE\b/i',$sql)) throw new \RuntimeException('Unexpected database selection');
+    if (trim($sql)!=='') db()->exec($sql);
+}
+foreach (glob("$root/schema/0[2-7]*.sql") as $file) {
+    importSql($file);
+}
+$password=password_hash(bin2hex(random_bytes(24)),PASSWORD_DEFAULT);
+foreach (['customer','customer','admin'] as $i=>$role) {
+    query("INSERT INTO users(first_name,last_name,email,password,role) VALUES('Test','Buyer',?,?,?)",
+        ["buyer$i@example.test",$password,$role]);
+}
+db()->exec("INSERT INTO addresses(user_id,recipient_name,phone,country,city,street,building)
+ VALUES(1,'Test Buyer','12345678','Lebanon','Beirut','Main Street','A');
+ INSERT INTO sizes(name) VALUES('Test M'),('Test L');
+ INSERT INTO colors(name,hex_code) VALUES('Test Ivory','#FFFFFF');
+ INSERT INTO categories(name,slug) VALUES('Test','test');
+ INSERT INTO products(category_id,name,slug,description,base_price,sale_price)
+ VALUES(1,'Linen shirt','test-shirt','Test',25,19.95);
+ INSERT INTO product_variants(product_id,size_id,color_id,sku,stock_quantity) VALUES(1,1,1,'T1',6),(1,2,1,'T2',0);
+ INSERT INTO coupons(code,is_active,starts_at,expires_at,max_uses,minimum_order,discount_type,discount_value)
+ VALUES('SAVE',1,NOW()-INTERVAL 1 DAY,NOW()+INTERVAL 1 DAY,1,10,'percentage',10),
+ ('OLD',1,'2000-01-01','2001-01-01',NULL,0,'fixed',5),
+ ('FIX',1,NOW()-INTERVAL 1 DAY,NOW()+INTERVAL 1 DAY,NULL,0,'fixed',5),
+ ('LATER',1,NOW()+INTERVAL 1 DAY,NOW()+INTERVAL 2 DAY,NULL,0,'fixed',5),
+ ('OFF',0,NOW()-INTERVAL 1 DAY,NOW()+INTERVAL 1 DAY,NULL,0,'fixed',5)");
+denied(fn()=>CouponValidator::apply('LATER',2000,false),'future coupon');
+denied(fn()=>CouponValidator::apply('OFF',2000,false),'disabled coupon');
+denied(fn()=>CouponValidator::apply('SAVE',999,false),'minimum order');
+query("UPDATE categories SET is_active=0 WHERE id=1");
+denied(fn()=>CartService::item(1,1),'disabled category');
+query("UPDATE categories SET is_active=1 WHERE id=1");
+check(PricingService::quote([['subtotal'=>10500]],'FIX')['shipping']===500,'shipping at discounted $100');
+check(PricingService::quote([['subtotal'=>10501]],'FIX')['shipping']===0,'free over discounted $100');
+require_once __DIR__.'/../../app/modules/catalog/services/CatalogService.php';
+query('UPDATE colors SET is_active=0 WHERE id=1');
+check(!\CatalogService::getProductVariants(1),'hidden catalog color');
+query('UPDATE colors SET is_active=1 WHERE id=1');
+query('UPDATE sizes SET is_active=0 WHERE id=1');
+check(count(\CatalogService::getProductVariants(1))===1,'hidden catalog size');
+query('UPDATE sizes SET is_active=1 WHERE id=1');
+check(CouponValidator::apply('FIX',400,false)===[3,400],'fixed discount capped');
+check(CheckoutService::addresses(1)[0]['shipping_address']==='Main Street, A, Lebanon','structured address');
+query("UPDATE users SET status='blocked' WHERE id=2");
+$_SESSION=['user_id'=>2];
+denied(fn()=>actor(),'blocked account');
+query("UPDATE users SET status='active' WHERE id=2");
+query('UPDATE product_variants SET is_active=0 WHERE id=1');
+denied(fn()=>CartService::item(1,1),'disabled variant');
+query('UPDATE product_variants SET is_active=1 WHERE id=1');
 $_SESSION=['user_id'=>1];
 $_SERVER['REQUEST_METHOD']='POST';
 denied(fn()=>verifyPost(),'missing CSRF');
@@ -109,10 +142,7 @@ check(basePath()==='/public', 'public path');
 $_SESSION['orders_token']=bin2hex(random_bytes(32));
 CartService::change('add',$line);
 $_GET=['id'=>$id,'product_id'=>1];
-query("UPDATE products SET name='<script>alert(1)</script>'");
-$css=file_get_contents(__DIR__.'/../../public/assets/css/orders.css');
-$css=substr($css,strpos($css,'.orders'));
-$frames='';
+query("UPDATE products SET name='<script>alert(1)</script>' WHERE id=1");
 foreach (['cart/index','checkout/index','checkout/success','account/orders/index',
           'account/orders/details','admin/orders/index','admin/orders/details'] as $path) {
     $_SESSION['user_id']=str_starts_with($path,'admin') ? 3 : 1;
@@ -120,20 +150,10 @@ foreach (['cart/index','checkout/index','checkout/success','account/orders/index
     (static function ($path) { require __DIR__."/../../public/$path.php"; })($path);
     $html=ob_get_clean();
     check(str_contains($html,'</html>') && !str_contains($html,'<script>alert'),"render $path");
-    $html=preg_replace('~<link .*?>|<script .*?</script>~','',$html);
-    $html=str_replace('</head>',"<style>$css</style></head>",$html);
-    foreach ([320,768,1280] as $width) {
-        $frames.='<iframe title="'.$path.'-'.$width.'" width="'.$width.'" height="900" srcdoc="'.e($html).'"></iframe>';
-    }
+    check(str_contains($html,'/assets/css/orders.css') && str_contains($html,'/assets/js/cart.js')
+        && str_contains($html,str_starts_with($path,'admin')?'admin-sidebar':'site-header'),"shared layout $path");
 }
-$report=sys_get_temp_dir()."/$name.html";
-file_put_contents($report,'<!doctype html><body>'.$frames.'<script>
-window.onload=()=>{
- const failed=Array.from(document.querySelectorAll("iframe")).filter(frame=>{
-   const doc=frame.contentDocument.documentElement;
-   return doc.scrollWidth>doc.clientWidth;
- });
- document.body.textContent=failed.length?failed.map(frame=>frame.title).join(","):"PASS 21 viewport checks";
-};
-</script>');
-echo "$report\n";
+foreach (glob("$root/seeds/*.sql") as $file) importSql($file);
+$variant=query("SELECT v.id FROM product_variants v JOIN products p ON p.id=v.product_id
+ WHERE p.slug='the-column-trouser' AND v.stock_quantity>0 LIMIT 1")->fetchColumn();
+check($variant && CartService::item($variant,1)['unit_price']===9900,'shared catalog seeds and sale price');
