@@ -21,6 +21,7 @@ function handle(string $action): void {
 
 function guard(bool $admin=false): int {
     if (empty($_SESSION['user_id'])) {
+        if (!$admin) $_SESSION['return_to']='checkout/index.php';
         header('Location: '.basePath().($admin?'/admin':'/auth').'/login.php');
         exit;
     }
