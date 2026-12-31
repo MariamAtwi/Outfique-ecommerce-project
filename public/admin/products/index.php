@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__.'/../../../app/core/bootstrap.php';
 requireAdmin();
@@ -71,6 +70,7 @@ require __DIR__.'/../../../app/views/components/admin_header.php';
                                    href="images.php?id=<?= (int)$p['id'] ?>">
                                     Images
                                 </a>
+                                <a class="btn btn-secondary btn-sm" href="variants.php?id=<?= (int)$p['id'] ?>">Variants</a>
 
                                 <form method="post"
                                       action="<?= url('actions/administration/products.php') ?>">

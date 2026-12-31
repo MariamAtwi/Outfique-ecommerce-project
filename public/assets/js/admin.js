@@ -176,3 +176,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* Messages disappear on their own. */
+document.querySelectorAll(".alert").forEach((alert) => {
+  setTimeout(() => alert.remove(), 4000);
+});

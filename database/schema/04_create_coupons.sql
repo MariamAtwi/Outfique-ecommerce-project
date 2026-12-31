@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS coupons (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(50) NOT NULL UNIQUE,
+  discount_type ENUM('fixed','percentage') NOT NULL,
+  discount_value DECIMAL(10,2) NOT NULL,
+  minimum_order DECIMAL(10,2) NOT NULL DEFAULT 0,
+  max_uses INT UNSIGNED NULL,
+  starts_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;

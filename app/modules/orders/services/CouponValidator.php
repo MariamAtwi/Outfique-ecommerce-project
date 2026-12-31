@@ -19,3 +19,6 @@ final class CouponValidator {
         return [$row['id'],$discount];
     }
 }
+
+}
+
