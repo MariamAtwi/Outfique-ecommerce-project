@@ -1,4 +1,7 @@
 <?php
+/** @var string $action  set by public/actions/accounts/index.php */
+$action = $action ?? '';
+
 requireCustomer();
 $user = currentUser();
 if ($action==='profile') {
