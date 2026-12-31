@@ -10,8 +10,8 @@
 .orders * {box-sizing:border-box; min-width:0}
 .orders :focus-visible {outline:2px solid #702F3E; outline-offset:4px}
 .orders header,.orders footer {border-block:1px solid #D8CBBE}
-.orders nav,.orders main,.orders footer {max-width:1200px; margin:auto; padding:24px 32px}
-.orders main {padding-block:64px; min-height:75vh}
+.orders nav,.orders .order-content,.orders footer {max-width:1200px; margin:auto; padding:24px 32px}
+.orders .order-content {padding-block:64px; min-height:75vh}
 .orders nav,.orders .row,.orders .controls {display:flex; align-items:center; gap:16px; flex-wrap:wrap}
 .orders .brand {font:700 24px/32px 'Playfair Display',serif; letter-spacing:4px; margin-right:auto}
 .orders a,.orders .link {color:#702F3E; text-underline-offset:4px}
@@ -62,10 +62,10 @@
 .orders ol {list-style:disc; padding-left:16px}
 @media(max-width:900px) {
     .orders .columns {grid-template-columns:1fr}
-    .orders main {padding-block:32px}
+    .orders .order-content {padding-block:32px}
 }
 @media(max-width:700px) {
-    .orders :is(main,section,aside,nav,footer) {padding:16px}
+    .orders :is(.order-content,section,aside,nav,footer) {padding:16px}
     .orders h1 {font-size:32px; line-height:40px; margin-bottom:24px}
     .orders h2 {font-size:24px; line-height:32px}
     .orders .brand {width:100%}
@@ -75,3 +75,6 @@
     .orders tr {padding-block:16px; border-bottom:1px solid #D8CBBE}
     .orders .controls {gap:8px}
 }
+
+.admin .orders .order-content {padding-inline:0}
+.admin .orders .badge {white-space:normal}

@@ -76,7 +76,7 @@ class CatalogService
                 JOIN sizes s ON s.id = pv.size_id
                 JOIN colors c ON c.id = pv.color_id
                 WHERE pv.product_id = ?
-                  AND pv.is_active = 1";
+                  AND pv.is_active = 1 AND s.is_active = 1 AND c.is_active = 1";
 
         return queryDb($sql, [$productId])->fetchAll();
     }

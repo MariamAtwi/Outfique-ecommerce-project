@@ -13,20 +13,8 @@ function basePath(): string {
     return $prefix === false ? '' : '/' . trim($prefix . '/public', '/');
 }
 
-function connect(string $database = ''): PDO {
-    $cfg = require __DIR__.'/../../config/local.php';
-    $database = $database ?: $cfg['db_name'];
-    return new PDO("mysql:host={$cfg['db_host']};dbname=$database;charset=utf8mb4",
-        $cfg['db_user'], $cfg['db_pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false
-        ]);
-}
-
 function db(): PDO {
-    static $pdo;
-    return $pdo ??= connect();
+    return \db();
 }
 
 function query(string $sql, array $params = []): \PDOStatement {
@@ -59,8 +47,8 @@ function positive(mixed $value): int {
 
 function actor(bool $admin = false): int {
     $id = positive($_SESSION['user_id'] ?? null);
-    $role = query('SELECT role FROM users WHERE id=?', [$id])->fetchColumn();
-    if (!$role || ($admin && $role !== 'admin')) throw new DomainException('Access denied.');
+    $role = query("SELECT role FROM users WHERE id=? AND status='active'", [$id])->fetchColumn();
+    if ($role !== ($admin ? 'admin' : 'customer')) throw new DomainException('Access denied.');
     return $id;
 }
 
@@ -73,7 +61,9 @@ function verifyPost(): void {
 
 if (PHP_SAPI !== 'cli') {
     ini_set('display_errors','0');
-    if (session_status() !== PHP_SESSION_ACTIVE) session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax']);
+    // Accounts retains cart on login. Catalog reads bag when calculating remaining stock.
+    $_SESSION['bag'] ??= $_SESSION['cart'] ?? [];
+    $_SESSION['cart'] = $_SESSION['bag'];
     $_SESSION['orders_token'] ??= bin2hex(random_bytes(32));
     header('Cache-Control: no-store');
     header('Content-Type: text/html; charset=utf-8');

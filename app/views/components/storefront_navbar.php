@@ -1,5 +1,7 @@
 <?php
-$baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
+$baseUrl = $baseUrl ?? BASE_URL;
+$accountPath = empty($_SESSION['user_id']) ? 'auth/login.php'
+    : (($_SESSION['role'] ?? '') === 'admin' ? 'admin/index.php' : 'account/profile.php');
 ?>
 
 <div class="announcement-bar">
@@ -26,12 +28,15 @@ $baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
         </a>
 
         <div class="header-actions">
-            <a href="<?= $baseUrl ?>/account/">
+            <a href="<?= escape(url($accountPath)) ?>">
                 Account
             </a>
 
             <a href="<?= $baseUrl ?>/cart/">
-                Cart (<?= array_sum($_SESSION['bag'] ?? []) ?>)
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="vertical-align:middle">
+                    <path d="M5 7h14l2 14H3L5 7Z M8 9V6a4 4 0 0 1 8 0v3"/>
+                </svg>
+                Bag (<?= array_sum($_SESSION['bag'] ?? $_SESSION['cart'] ?? []) ?>)
             </a>
         </div>
 
