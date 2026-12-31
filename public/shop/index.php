@@ -6,21 +6,22 @@ require_once __DIR__ . '/../../app/modules/catalog/services/CatalogService.php';
 require_once __DIR__ . '/../../app/views/components/storefront_header.php';
 require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
 
+$category = $_GET['category'] ?? '';
+if (!is_string($category) || !isset(CatalogService::CATEGORIES[$category])) {
+    $category = '';
+}
+
 $size = is_string($_GET['size'] ?? null) ? $_GET['size'] : '';
 $color = is_string($_GET['color'] ?? null) ? $_GET['color'] : '';
 $sort = is_string($_GET['sort'] ?? null) ? $_GET['sort'] : '';
 $maxPrice = max(0, (float)(filter_input(INPUT_GET, 'max_price', FILTER_VALIDATE_FLOAT) ?: 0));
 
-$products = CatalogService::filterProducts(
-    CatalogService::getAllProducts(),
-    $size,
-    $color,
-    $sort,
-    $maxPrice
-);
-
-$sizes = queryDb("SELECT name FROM sizes WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll();
-$colors = queryDb("SELECT name FROM colors WHERE is_active = 1 ORDER BY name")->fetchAll();
+$catalog = $category === '' ? CatalogService::getAllProducts() : CatalogService::getProductsByCategory($category);
+$available = CatalogService::availableVariants($catalog);
+$products = CatalogService::filterProducts($catalog, $size, $color, $sort, $maxPrice, $available);
+$sizes = array_unique(array_column($available, 'size'));
+$colors = array_unique(array_column($available, 'color'));
+sort($colors);
 
 ?>
 
@@ -38,13 +39,20 @@ $colors = queryDb("SELECT name FROM colors WHERE is_active = 1 ORDER BY name")->
         </div>
 <form method="GET" class="filter-bar">
 
+    <select name="category" aria-label="Category">
+        <option value="">All Categories</option>
+        <?php foreach (CatalogService::CATEGORIES as $slug => $label): ?>
+            <option value="<?= $slug ?>" <?= $category === $slug ? 'selected' : '' ?>><?= $label ?></option>
+        <?php endforeach; ?>
+    </select>
+
     <select name="size">
         <option value="">All Sizes</option>
 
         <?php foreach ($sizes as $item): ?>
-            <option value="<?= htmlspecialchars($item['name']) ?>"
-                <?= $size === $item['name'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($item['name']) ?>
+            <option value="<?= htmlspecialchars($item) ?>"
+                <?= $size === $item ? 'selected' : '' ?>>
+                <?= htmlspecialchars($item) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -53,9 +61,9 @@ $colors = queryDb("SELECT name FROM colors WHERE is_active = 1 ORDER BY name")->
         <option value="">All Colours</option>
 
         <?php foreach ($colors as $item): ?>
-            <option value="<?= htmlspecialchars($item['name']) ?>"
-                <?= $color === $item['name'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($item['name']) ?>
+            <option value="<?= htmlspecialchars($item) ?>"
+                <?= $color === $item ? 'selected' : '' ?>>
+                <?= htmlspecialchars($item) ?>
             </option>
         <?php endforeach; ?>
     </select>

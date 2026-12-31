@@ -32,7 +32,29 @@ require_once __DIR__ . '/../app/views/components/storefront_navbar.php';
 
     </section>
 
-    <!-- Categories Section -->
+    <section class="home-section container" aria-labelledby="shop-categories">
+        <div class="section-heading">
+            <h2 id="shop-categories">Shop by Category</h2>
+        </div>
+        <div class="category-grid">
+            <?php foreach ([
+                'men' => 'men-milan-blazer.jpg',
+                'women' => 'category-women.jpg',
+                'kids' => 'kids-cable-knit-cardigan.jpg',
+                'accessories' => 'bag.PNG',
+            ] as $slug => $cover): ?>
+                <a class="category-card" href="<?= $baseUrl ?>/shop/category.php?category=<?= $slug ?>">
+                    <?php if (is_file(__DIR__ . '/assets/images/' . $cover)): ?>
+                        <img src="<?= $baseUrl ?>/assets/images/<?= $cover ?>" alt="">
+                    <?php else: ?>
+                        <span class="catalog-placeholder" aria-hidden="true"><?= strtoupper($slug[0]) ?></span>
+                    <?php endif; ?>
+                    <h3><?= ucfirst($slug) ?></h3>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
     <section class="home-section container">
 
     <div class="section-heading">
