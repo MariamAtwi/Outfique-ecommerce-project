@@ -51,4 +51,8 @@ final class CartService {
         if (empty($_SESSION['bag'])) unset($_SESSION['coupon']);
         unset($_SESSION['checkout_key']);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> main

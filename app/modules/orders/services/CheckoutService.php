@@ -59,4 +59,8 @@ final class CheckoutService {
         unset($_SESSION['delivery']);
         return $id;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> main
