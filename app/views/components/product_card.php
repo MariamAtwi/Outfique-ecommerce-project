@@ -7,8 +7,12 @@
     <a href="<?= $baseUrl ?>/shop/product.php?id=<?= (int)($product['id'] ?? 0) ?>"
        style="text-decoration: none; color: inherit;">
 
-        <img src="<?= htmlspecialchars($product['image'] ?? '') ?>"
-             alt="<?= htmlspecialchars($product['name']) ?>">
+        <?php if (!empty($product['image'])): ?>
+            <img src="<?= htmlspecialchars($product['image']) ?>"
+                 alt="<?= htmlspecialchars($product['name']) ?>">
+        <?php else: ?>
+            <span class="catalog-placeholder" aria-label="Photo coming soon" role="img">O</span>
+        <?php endif; ?>
 
         <div class="product-info">
 

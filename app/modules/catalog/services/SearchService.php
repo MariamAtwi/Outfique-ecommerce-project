@@ -23,6 +23,10 @@ $keyword = $aliases[$keyword] ?? $keyword;
             return [];
         }
 
+        if (isset(CatalogService::CATEGORIES[$keyword])) {
+            return CatalogService::getProductsByCategory($keyword);
+        }
+
         $products = CatalogService::getAllProducts();
 
         return array_values(array_filter(

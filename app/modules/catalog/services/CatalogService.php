@@ -4,6 +4,10 @@ require_once __DIR__ . '/../../../config/database.php';
 
 class CatalogService
 {
+    public const CATEGORIES = [
+        'men' => 'Men', 'women' => 'Women', 'kids' => 'Kids', 'accessories' => 'Accessories',
+    ];
+
     public static function getAllProducts(): array
     {
         $sql = "
@@ -40,7 +44,13 @@ class CatalogService
             ORDER BY p.id
         ";
 
-        return queryDb($sql)->fetchAll();
+        $products = queryDb($sql)->fetchAll();
+        foreach ($products as $index => $product) {
+            if ($product['image'] && !is_file(dirname(__DIR__, 4) . '/public/' . ltrim($product['image'], '/'))) {
+                $products[$index]['image'] = null;
+            }
+        }
+        return $products;
     }
 
     public static function getProductById(int $id): ?array
@@ -76,7 +86,8 @@ class CatalogService
                 JOIN sizes s ON s.id = pv.size_id
                 JOIN colors c ON c.id = pv.color_id
                 WHERE pv.product_id = ?
-                  AND pv.is_active = 1 AND s.is_active = 1 AND c.is_active = 1";
+                  AND pv.is_active = 1 AND s.is_active = 1 AND c.is_active = 1
+                ORDER BY s.sort_order, s.id, pv.id";
 
         return queryDb($sql, [$productId])->fetchAll();
     }
@@ -100,44 +111,47 @@ public static function getOffers(): array
         }
     ));
 }
+    // One inventory query per listing. Keep size and color on the same in-stock row.
+    public static function availableVariants(array $products): array
+    {
+        if (!$products) {
+            return [];
+        }
+        $ids = array_column($products, 'id');
+        $params = implode(',', array_fill(0, count($ids), '?'));
+        return queryDb("SELECT v.product_id, s.name AS size, c.name AS color
+            FROM product_variants v
+            JOIN sizes s ON s.id = v.size_id AND s.is_active = 1
+            JOIN colors c ON c.id = v.color_id AND c.is_active = 1
+            WHERE v.is_active = 1 AND v.stock_quantity > 0 AND v.product_id IN ($params)
+            ORDER BY s.sort_order, s.id, c.name", $ids)->fetchAll();
+    }
+
 public static function filterProducts(
     array $products,
     string $size = '',
     string $color = '',
     string $sort = '',
-    float $maxPrice = 0
+    float $maxPrice = 0,
+    ?array $available = null
 ): array
 {
-    $products = array_filter($products, function ($product)
-        use ($size, $color, $maxPrice) {
-
-        $price = $product['sale_price'] ?? $product['price'];
-
-        if ($maxPrice > 0 && $price > $maxPrice) {
-            return false;
-        }
-
-        if ($size === '' && $color === '') {
-            return true;
-        }
-
-        $variants = self::getProductVariants((int)$product['id']);
-
-        foreach ($variants as $variant) {
-
-            if (
-                ($size === '' || $variant['size'] === $size) &&
-                ($color === '' || $variant['color'] === $color) &&
-                $variant['stock_quantity'] > 0
-            ) {
-                return true;
+    $matching = null;
+    if ($size !== '' || $color !== '') {
+        $matching = [];
+        foreach ($available ?? self::availableVariants($products) as $row) {
+            if (($size === '' || $row['size'] === $size) &&
+                ($color === '' || $row['color'] === $color)) {
+                $matching[$row['product_id']] = true;
             }
         }
+    }
 
-        return false;
-    });
-
-    $products = array_values($products);
+    $products = array_values(array_filter($products, static function ($product) use ($matching, $maxPrice) {
+        $price = $product['sale_price'] ?? $product['price'];
+        return ($maxPrice <= 0 || $price <= $maxPrice)
+            && ($matching === null || isset($matching[$product['id']]));
+    }));
 
     if ($sort === 'price_asc' || $sort === 'price_desc') {
 
