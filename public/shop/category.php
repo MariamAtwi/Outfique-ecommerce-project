@@ -4,12 +4,7 @@ require_once __DIR__ . '/../../app/modules/catalog/services/CatalogService.php';
 
 $category = $_GET['category'] ?? '';
 
-$categories = [
-    'men' => 'Men',
-    'women' => 'Women',
-    'kids' => 'Kids',
-    'accessories' => 'Accessories'
-];
+$categories = CatalogService::CATEGORIES;
 
 if (!is_string($category) || !isset($categories[$category])) {
     header('Location: index.php');
@@ -26,17 +21,12 @@ $maxPrice = max(0, (float)(filter_input(
     INPUT_GET, 'max_price', FILTER_VALIDATE_FLOAT
 ) ?: 0));
 
-$products = CatalogService::filterProducts(
-    CatalogService::getProductsByCategory($category),
-    $size,
-    $color,
-    $sort,
-    $maxPrice
-);
-
-$sizes = queryDb("SELECT name FROM sizes WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll();
-
-$colors = queryDb("SELECT name FROM colors WHERE is_active = 1 ORDER BY name")->fetchAll();
+$catalog = $category === '' ? CatalogService::getAllProducts() : CatalogService::getProductsByCategory($category);
+$available = CatalogService::availableVariants($catalog);
+$products = CatalogService::filterProducts($catalog, $size, $color, $sort, $maxPrice, $available);
+$sizes = array_unique(array_column($available, 'size'));
+$colors = array_unique(array_column($available, 'color'));
+sort($colors);
 
 require_once __DIR__ . '/../../app/views/components/storefront_header.php';
 require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
@@ -63,9 +53,9 @@ require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
         <option value="">All Sizes</option>
 
         <?php foreach ($sizes as $item): ?>
-            <option value="<?= htmlspecialchars($item['name']) ?>"
-                <?= $size === $item['name'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($item['name']) ?>
+            <option value="<?= htmlspecialchars($item) ?>"
+                <?= $size === $item ? 'selected' : '' ?>>
+                <?= htmlspecialchars($item) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -74,9 +64,9 @@ require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
         <option value="">All Colours</option>
 
         <?php foreach ($colors as $item): ?>
-            <option value="<?= htmlspecialchars($item['name']) ?>"
-                <?= $color === $item['name'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($item['name']) ?>
+            <option value="<?= htmlspecialchars($item) ?>"
+                <?= $color === $item ? 'selected' : '' ?>>
+                <?= htmlspecialchars($item) ?>
             </option>
         <?php endforeach; ?>
     </select>

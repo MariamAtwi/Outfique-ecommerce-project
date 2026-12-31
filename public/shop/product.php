@@ -36,6 +36,8 @@ require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
                 <img src="<?= htmlspecialchars($baseUrl . '/' . ltrim($product['image'], '/')) ?>"
                      alt="<?= htmlspecialchars($product['name']) ?>">
 
+            <?php else: ?>
+                <span class="catalog-placeholder" aria-label="Photo coming soon" role="img">O</span>
             <?php endif; ?>
 
         </div>

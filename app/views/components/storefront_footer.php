@@ -17,6 +17,7 @@ $accountPath = empty($_SESSION['user_id']) ? 'auth/login.php'
             <a href="<?= $baseUrl ?>/shop/category.php?category=men">Men</a>
             <a href="<?= $baseUrl ?>/shop/category.php?category=women">Women</a>
             <a href="<?= $baseUrl ?>/shop/category.php?category=kids">Kids</a>
+            <a href="<?= $baseUrl ?>/shop/category.php?category=accessories">Accessories</a>
             <a href="<?= $baseUrl ?>/shop/offers.php">Offers</a>
         </div>
 
