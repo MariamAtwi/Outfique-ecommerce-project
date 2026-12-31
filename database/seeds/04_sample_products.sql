@@ -1,13 +1,13 @@
 USE clothing_store_db;
 
 -- Run after seeds 01 to 03. Safe to run more than once.
-INSERT IGNORE INTO products (category_id, name, slug, description, base_price, is_featured)
-SELECT id, 'The Sculpted Blazer', 'the-sculpted-blazer', 'Elegant tailored blazer with a structured silhouette.', 168, 1 FROM categories WHERE slug='women';
+INSERT IGNORE INTO products (category_id, name, slug, description, base_price, sale_price, is_featured)
+SELECT id, 'The Sculpted Blazer', 'the-sculpted-blazer', 'Elegant tailored blazer with a structured silhouette.', 168, 135.00, 1 FROM categories WHERE slug='women';
 INSERT INTO product_images (product_id, image_path, alt_text, is_primary)
 SELECT id, 'assets/images/blazer.PNG', name, 1 FROM products p WHERE slug='the-sculpted-blazer'
 AND NOT EXISTS (SELECT 1 FROM product_images i WHERE i.product_id=p.id);
-INSERT IGNORE INTO products (category_id, name, slug, description, base_price, is_featured)
-SELECT id, 'The Column Trouser', 'the-column-trouser', 'High-waisted tailored trousers.', 128, 1 FROM categories WHERE slug='women';
+INSERT IGNORE INTO products (category_id, name, slug, description, base_price, sale_price, is_featured)
+SELECT id, 'The Column Trouser', 'the-column-trouser', 'High-waisted tailored trousers.', 128, 99.00, 1 FROM categories WHERE slug='women';
 INSERT INTO product_images (product_id, image_path, alt_text, is_primary)
 SELECT id, 'assets/images/trousers.PNG', name, 1 FROM products p WHERE slug='the-column-trouser'
 AND NOT EXISTS (SELECT 1 FROM product_images i WHERE i.product_id=p.id);
@@ -46,12 +46,28 @@ INSERT IGNORE INTO product_variants (product_id, size_id, color_id, sku, stock_q
 SELECT p.id, s.id, c.id, CONCAT('P',p.id,'-S',s.id,'-C',c.id), 20
 FROM products p JOIN categories cat ON cat.id=p.category_id
 CROSS JOIN sizes s CROSS JOIN colors c
-WHERE cat.slug <> 'accessories' AND cat.slug IN ('women','men','kids','accessories')
+WHERE cat.slug <> 'accessories' AND p.slug IN (
+    'the-sculpted-blazer',
+    'the-column-trouser',
+    'the-soft-drape-knit',
+    'classic-t-shirt',
+    'classic-shirt',
+    'tailored-trousers',
+    'essential-t-shirt',
+    'wool-coat',
+    'kids-cotton-t-shirt',
+    'kids-denim-jeans',
+    'kids-knit-sweater',
+    'kids-casual-dress'
+)
 AND s.name IN ('S','M','L','XL') AND c.name IN ('Black','White','Burgundy');
 
 INSERT IGNORE INTO product_variants (product_id, size_id, color_id, sku, stock_quantity)
 SELECT p.id, s.id, c.id, CONCAT('P',p.id,'-S',s.id,'-C',c.id), 15
 FROM products p JOIN categories cat ON cat.id=p.category_id
 CROSS JOIN sizes s CROSS JOIN colors c
-WHERE cat.slug = 'accessories' AND cat.slug IN ('women','men','kids','accessories')
+WHERE cat.slug = 'accessories' AND p.slug IN (
+    'the-fold-shoulder-bag',
+    'classic-belt'
+)
 AND s.name IN ('One Size') AND c.name IN ('Black','Burgundy','Beige');

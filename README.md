@@ -1,5 +1,7 @@
 # Outfique
 
+**Before importing SQL**, verify the MySQL host and port and back up any existing development database. The database creation script, catalog schema and seeds select `clothing_store_db` even if you selected another database in phpMyAdmin. For a different database name, use a separate development instance or adjust all database creation and selection statements in private copies before importing. Match `db_name` in your local PHP configuration to the target.
+
 ## Accounts on WampServer
 
 1. Start Apache and MySQL. Use PHP 8.2+ with pdo_mysql and mbstring.
@@ -7,7 +9,25 @@
 3. Copy app/config/local.example.php to app/config/local.php and set the local credentials. The example defaults to Wamp's local root account without a password. Keep local.php untracked. Use a dedicated database user outside local development.
 4. Open http://localhost/Outfique-ecommerce-project/public/auth/register.php and register. For a local administrator, change the role of a trusted test account to admin in phpMyAdmin and sign in again.
 
-The public index currently routes to accounts until the storefront is available. The admin index is a guarded placeholder. Keep app and database inaccessible over HTTP. Use public as the web root for deployment. Never expose the local setup to the internet.
+Keep app and database inaccessible over HTTP. Use public as the web root for deployment. Never expose the local setup to the internet.
+
+## Storefront database setup
+
+Use the catalog schema from `main` as the source of truth. For a fresh development instance, complete steps 1–3 above, then import these files in order on the same MySQL instance.
+
+1. `database/schema/03_create_catalog.sql`
+2. `database/seeds/01_categories.sql`
+3. `database/seeds/02_sizes.sql`
+4. `database/seeds/03_colors.sql`
+5. `database/seeds/04_sample_products.sql`
+
+For an existing team database, skip schema creation if the shared tables are installed. Load sample data only in a development database where you want the fixtures. Check `SHOW COLUMNS FROM products` and `SHOW COLUMNS FROM product_variants` first. The shared schema uses `base_price`, `is_featured`, product `slug` and variant `sku`. Older storefront databases with `price` and `is_bestseller` need a separate migration or a fresh isolated instance. Running `CREATE TABLE IF NOT EXISTS` will leave existing columns unchanged.
+
+Set `db_host` and `db_port` in untracked `app/config/local.php` to match your server. For MAMP over TCP, use `127.0.0.1` and the MySQL port shown in MAMP (often `8889`). The default port is `3306`.
+
+With the default local project path, open `/Outfique-ecommerce-project/public/index.php` and `/Outfique-ecommerce-project/public/shop/index.php`. A fresh sample import gives four homepage cards with images, 14 Shop All products and 150 variants. Women, Men and Kids each have four products. Accessories has two.
+
+A fresh import shows two offers, The Sculpted Blazer ($168 to $135) and The Column Trouser ($128 to $99). Repeating the seeds skips existing product slugs and preserves their prices, including empty sale prices. It can add missing images and variants. To preview both offers with an older catalog, use a fresh isolated import. Check import warnings and verify the counts above before relying on the result.
 
 ## Shared PHP interface
 
