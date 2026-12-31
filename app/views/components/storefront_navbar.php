@@ -31,7 +31,7 @@ $baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
             </a>
 
             <a href="<?= $baseUrl ?>/cart/">
-                Cart
+                Cart (<?= array_sum($_SESSION['bag'] ?? []) ?>)
             </a>
         </div>
 

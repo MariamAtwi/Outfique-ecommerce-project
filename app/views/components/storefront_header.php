@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/../../core/bootstrap.php';
+
 $pageTitle = $pageTitle ?? 'OUTFIQUE | Fashion • Style • You';
-$baseUrl = $baseUrl ?? '/Outfique-ecommerce-project/public';
+$baseUrl = $baseUrl ?? BASE_URL;
 ?>
 
 <!DOCTYPE html>
