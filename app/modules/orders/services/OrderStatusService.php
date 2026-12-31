@@ -21,7 +21,7 @@ final class OrderStatusService {
             if (!in_array($next,self::options($old,$admin),true)) throw new \DomainException('Status change unavailable.');
             if ($next==='cancelled') {
                 foreach (OrderItemModel::all($id) as $item) {
-                    query('UPDATE product_variants SET stock=stock+? WHERE id=?',[$item['quantity'],$item['variant_id']]);
+                    query('UPDATE product_variants SET stock_quantity=stock_quantity+? WHERE id=?',[$item['quantity'],$item['variant_id']]);
                 }
             }
             query('UPDATE orders SET status=?,payment_status=? WHERE id=?',
@@ -30,6 +30,3 @@ final class OrderStatusService {
         });
     }
 }
-
-}
-

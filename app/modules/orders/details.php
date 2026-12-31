@@ -35,5 +35,5 @@ function renderOrderDetails(bool $admin, bool $success = false): void {
     <a class="button" href="<?=e(basePath())?>/account/orders/details.php?id=<?=$id?>">View Order</a>
     <a class="button secondary" href="<?=e(basePath())?>/shop/">Continue Shopping</a>
     <?php else: ?><a href="./">All orders</a><?php endif ?></aside></div>
-    <?php finish();
+    <?php finish($admin);
 }

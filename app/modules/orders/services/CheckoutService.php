@@ -2,17 +2,21 @@
 namespace Orders;
 
 final class CheckoutService {
+    private const ADDRESS = "SELECT id,recipient_name full_name,phone,city,
+        CONCAT_WS(', ',street,NULLIF(building,''),NULLIF(postal_code,''),country,
+            NULLIF(additional_info,'')) shipping_address FROM addresses WHERE user_id=?";
+
     static function addresses(int $user): array {
-        return query('SELECT id,full_name,phone,city,shipping_address FROM addresses WHERE user_id=?',[$user])->fetchAll();
+        return query(self::ADDRESS.' ORDER BY is_default DESC,id',[$user])->fetchAll();
     }
 
     static function delivery(array $input,int $user): array {
-        if (field($input,'address_id')!=='') {
-            $input = query('SELECT * FROM addresses WHERE id=? AND user_id=?',
-                [positive($input['address_id']),$user])->fetch() ?: [];
+        $saved=field($input,'address_id')!=='';
+        if ($saved) {
+            $input = query(self::ADDRESS.' AND id=?',[$user,positive($input['address_id'])])->fetch() ?: [];
         }
         $values=[];
-        foreach (['full_name'=>150,'phone'=>30,'city'=>100,'shipping_address'=>500] as $key=>$max) {
+        foreach (['full_name'=>150,'phone'=>30,'city'=>100,'shipping_address'=>($saved ? 700 : 500)] as $key=>$max) {
             $value=field($input,$key);
             if (!preg_match('/^.{2,'.$max.'}$/usD',$value) || !preg_match('/[\pL\pN]/u',$value)) {
                 throw new \DomainException('Check your '.str_replace('_',' ',$key).'.');
@@ -27,7 +31,7 @@ final class CheckoutService {
     }
 
     static function review(array $items,array $quote): string {
-        $digest=hash('sha256',serialize([$items,$quote,PricingService::CURRENCY]));
+        $digest=hash('sha256',serialize([$_SESSION['user_id'] ?? null,$items,$quote,PricingService::CURRENCY]));
         if (($_SESSION['review'] ?? '')!==$digest) unset($_SESSION['checkout_key']);
         $_SESSION['review']=$digest;
         return $_SESSION['checkout_key'] ??= bin2hex(random_bytes(32));
@@ -51,7 +55,6 @@ final class CheckoutService {
                 PricingService::decimal($q['shipping']),PricingService::decimal($q['total'])]);
             $id=(int)db()->lastInsertId();
             foreach ($items as $item) OrderItemModel::insert($id,$item);
-            if ($q['coupon']) query('UPDATE coupons SET used_count=used_count+1 WHERE id=?',[$q['coupon']]);
             OrderModel::history($id,null,'pending',$user);
             return $id;
         });
@@ -60,6 +63,3 @@ final class CheckoutService {
         return $id;
     }
 }
-
-}
-
