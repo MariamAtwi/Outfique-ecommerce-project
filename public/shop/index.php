@@ -19,8 +19,8 @@ $products = CatalogService::filterProducts(
     $maxPrice
 );
 
-$sizes = queryDb("SELECT name FROM sizes ORDER BY id")->fetchAll();
-$colors = queryDb("SELECT name FROM colors ORDER BY name")->fetchAll();
+$sizes = queryDb("SELECT name FROM sizes WHERE is_active = 1 ORDER BY sort_order, id")->fetchAll();
+$colors = queryDb("SELECT name FROM colors WHERE is_active = 1 ORDER BY name")->fetchAll();
 
 ?>
 
