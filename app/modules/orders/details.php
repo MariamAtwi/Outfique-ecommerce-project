@@ -29,7 +29,7 @@ function renderOrderDetails(bool $admin, bool $success = false): void {
     <aside><h3>Delivery</h3>
     <?=e($order['full_name'])?><br><?=e($order['phone'])?><p><?=e($order['shipping_address'].', '.$order['city'])?></p>
     <h3>Order summary</h3>
-    <p>Cash on Delivery · <?=e(ucfirst($order['payment_status']))?></p>
+    <p><?=$order['payment_method']==='card'?'Credit/Debit Card (simulated)':'Cash on Delivery'?> · <?=e(ucfirst($order['payment_status']))?></p>
     <?php summary($order,$order['currency']); ?>
     <?php if ($success): ?>
     <a class="button" href="<?=e(basePath())?>/account/orders/details.php?id=<?=$id?>">View Order</a>

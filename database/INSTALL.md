@@ -1,6 +1,6 @@
 # OUTFIQUE shared database installation
 
-Use the schema and application files from the same checkout. This guide covers the team schema at `56b6aa7` plus the Member 3 integration. The paths in the import table are relative to the database directory. Each teammate runs their own local MySQL database. Pulling Git changes does not copy database rows, accounts or local credentials.
+Use the schema and application files from the same checkout. This checkout includes the Member 3 card simulation migration. The paths in the import table are relative to the database directory. Each teammate runs their own local MySQL database. Pulling Git changes does not copy database rows, accounts or local credentials.
 
 ## Fresh WampServer setup
 
@@ -54,6 +54,31 @@ Export structure and data before updating. Review SHOW CREATE TABLE for each exi
 - For a separate trial installation, replace every explicit database name in copies of the SQL files with the trial name. Selecting a different database alone is insufficient.
 
 For a legacy coupon table, map kind to discount_type (percent becomes percentage), amount to discount_value, min_subtotal to minimum_order, usage_limit to max_uses and active to is_active. Preserve IDs and verify every orders.coupon_id still points to its original coupon. Compare used_count with the number of linked orders including cancellations. Resolve any differences and missing validity dates with the promotion owner before applying changes. Compare the migrated copy against a fresh installation, then repeat the verification queries and test checkout on that copy before updating a populated database.
+
+### Upgrade an existing cash-only orders table
+
+Fresh installations already include both methods in `schema/05_create_orders.sql`. Existing installations need the migration because CREATE TABLE IF NOT EXISTS skips existing tables.
+
+1. Stop checkout activity. Back up the database outside the repository and web root. For example, from the MySQL tools directory, substitute your own database administrator and a new private output path. The password prompt avoids recording a password in shell history.
+
+```text
+mysqldump -u USER -p --single-transaction --routines --events --triggers --no-tablespaces --set-gtid-purged=OFF --result-file=PRIVATE_PATH.sql clothing_store_db
+```
+
+2. Restore that backup into a new isolated database first. Verify that the dump has no USE or CREATE DATABASE statements pointing back to the live database. Select the restored database in phpMyAdmin and run these checks before and after migration.
+
+```sql
+SELECT DATABASE();
+SHOW CREATE TABLE orders;
+SELECT payment_method, payment_status, COUNT(*) AS orders_count, SUM(total) AS total
+FROM orders GROUP BY payment_method, payment_status;
+```
+
+3. If payment_method is already ENUM('cash_on_delivery','card') with cash_on_delivery as the default, skip the migration. Only proceed for the original non-null ENUM('cash_on_delivery') with the same default. Stop for any other definition.
+4. With the restored database selected, import [01_card_payment.sql](migrations/01_card_payment.sql). It extends only orders.payment_method. Check the new enum, unchanged payment_status, rows, totals and foreign keys. MySQL DDL commits implicitly. Do not remove the card value after card orders exist.
+5. After a successful rehearsal, select clothing_store_db explicitly, repeat the checks and import the same migration once. Verify the results before enabling checkout. If any check fails, stop and keep the backup. Never rerun seeds as part of this migration.
+
+The card option is an educational simulation. Use the Visa, Mastercard or Test decline buttons to fill the designated samples. Never enter real payment details. The server accepts a single-use scenario token scoped to the current customer and checkout for ten minutes. No payment gateway is connected. A simulated approval records card and paid. Cash remains unpaid until delivery.
 
 ## Local access and verification
 
