@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+.orders {
+    margin:0;
+    background:#F7F5F0;
+    color:#1C1C1C;
+    font:16px/24px Inter,sans-serif;
+    overflow-wrap:anywhere;
+}
+.orders * {box-sizing:border-box; min-width:0}
+.orders :focus-visible {outline:2px solid #702F3E; outline-offset:4px}
+.orders header,.orders footer {border-block:1px solid #D8CBBE}
+.orders nav,.orders main,.orders footer {max-width:1200px; margin:auto; padding:24px 32px}
+.orders main {padding-block:64px; min-height:75vh}
+.orders nav,.orders .row,.orders .controls {display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.orders .brand {font:700 24px/32px 'Playfair Display',serif; letter-spacing:4px; margin-right:auto}
+.orders a,.orders .link {color:#702F3E; text-underline-offset:4px}
+.orders nav a {text-decoration:none}
+.orders a:hover {text-decoration:underline}
+.orders small,.orders footer {font-size:12px; line-height:16px; letter-spacing:2px; text-transform:uppercase; color:#757575}
+.orders :is(h1,h2,h3,h4) {font-family:'Playfair Display',Georgia,serif; margin:0 0 16px}
+.orders h1 {font-size:48px; line-height:60px; margin:8px 0 48px}
+.orders h2 {font-size:32px; line-height:40px}
+.orders h3 {font:600 24px/32px 'Playfair Display',serif}
+.orders h4 {font:600 20px/28px 'Playfair Display',serif; margin-bottom:4px}
+.orders .columns {display:grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px,1fr); gap:32px; align-items:start}
+.orders section,.orders aside,.orders [role=alert] {background:#FFFFFF; border:1px solid #D8CBBE; padding:32px}
+.orders .empty {text-align:center; padding-block:80px}
+.orders .empty .button {width:auto}
+.orders .row {justify-content:space-between; margin:16px 0}
+.orders .total,.orders .product {border-top:1px solid #D8CBBE; padding-top:24px}
+.orders .total {font-size:20px; margin-block:24px}
+.orders .product {display:grid; grid-template-columns:24% 1fr; gap:16px; margin-bottom:24px}
+.orders img,.orders .placeholder {width:100%; aspect-ratio:3/4; object-fit:cover; background:#F7F5F0}
+.orders .placeholder {display:grid; place-items:center; font:32px Georgia,serif; color:#702F3E}
+.orders p {margin:4px 0 16px}
+.orders label,.orders button,.orders .button,.orders table {font:500 14px/20px Inter,sans-serif}
+.orders label {display:block; margin-bottom:16px}
+.orders input:not([type=radio]),.orders select {
+    display:block; width:100%; padding:8px; border:1px solid #D8CBBE;
+    background:#F7F5F0; color:#1C1C1C; font:inherit; min-height:48px; margin-top:4px
+}
+.orders input {accent-color:#702F3E}
+.orders button,.orders .button {
+    display:inline-block; width:100%; text-align:center; text-decoration:none; cursor:pointer;
+    background:#702F3E; color:#FFFFFF; border:1px solid #702F3E; padding:16px; border-radius:4px
+}
+.orders button:hover,.orders .button:hover {text-decoration:underline}
+.orders button:disabled {cursor:default; background:#757575}
+.orders .secondary {color:#702F3E; background:transparent; margin-bottom:16px}
+.orders .controls {align-items:end; margin:16px 0 24px}
+.orders .controls > * {width:auto; max-width:100%; margin:0}
+.orders .controls input[type=number] {width:80px}
+.orders .link {background:transparent; border:none; text-decoration:underline; width:auto; padding-inline:0}
+.orders .button + .button {margin-top:16px}
+.orders table {width:100%; border-collapse:collapse; text-align:left}
+.orders td,.orders th {padding:16px 8px; border-bottom:1px solid #D8CBBE}
+.orders .badge,.orders [role=alert] {color:#702F3E; background:#F7F5F0; padding:8px}
+.orders .badge {display:inline-block}
+.orders li {border-left:1px solid #D8CBBE; padding:8px 16px}
+.orders li::marker {color:#702F3E}
+.orders ol {list-style:disc; padding-left:16px}
+@media(max-width:900px) {
+    .orders .columns {grid-template-columns:1fr}
+    .orders main {padding-block:32px}
+}
+@media(max-width:700px) {
+    .orders :is(main,section,aside,nav,footer) {padding:16px}
+    .orders h1 {font-size:32px; line-height:40px; margin-bottom:24px}
+    .orders h2 {font-size:24px; line-height:32px}
+    .orders .brand {width:100%}
+    .orders :is(table,tbody,tr,td) {display:block}
+    .orders thead {display:none}
+    .orders td {padding:4px; border:none}
+    .orders tr {padding-block:16px; border-bottom:1px solid #D8CBBE}
+    .orders .controls {gap:8px}
+}
