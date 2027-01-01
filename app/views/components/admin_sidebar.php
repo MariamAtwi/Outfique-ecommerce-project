@@ -8,6 +8,7 @@
   <a href="<?= url('admin/categories/index.php') ?>">Categories</a>
   <a href="<?= url('admin/sizes/index.php') ?>">Sizes</a>     <!-- new -->
   <a href="<?= url('admin/colors/index.php') ?>">Colors</a>   <!-- new -->
+  <a href="<?= url('admin/coupons/index.php') ?>">Coupons</a>
   <a href="<?= url('admin/reports/sales.php') ?>">Reports</a>
     <form method="post" action="<?= url('auth/logout.php') ?>">
       <?= csrfField() ?>

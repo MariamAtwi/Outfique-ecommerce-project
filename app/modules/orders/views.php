@@ -51,7 +51,12 @@ function startPage(string $title,bool $admin=false): void {
     <?php endif ?>
     <<?=$admin?'div':'main'?> class="order-content"><small><?=$admin?'Administration':'OUTFIQUE / Boutique'?></small><h1><?=e($title)?></h1>
     <?php if (isset($_SESSION['order_notice'])): ?>
-    <p role="alert"><?=e($_SESSION['order_notice'])?></p>
+    <dialog open aria-labelledby="popup-text" style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); margin:0; z-index:100; width:min(360px,calc(100vw - 32px)); padding:32px 24px; border:1px solid #D8CBBE; border-top:4px solid #702F3E; border-radius:8px; background:#FFFFFF; color:#1C1C1C; text-align:center; box-shadow:0 0 0 100vmax rgba(28,28,28,.4), 0 12px 32px rgba(28,28,28,.25);">
+        <p id="popup-text" style="margin:0 0 24px; font-size:16px; line-height:24px;"><?=e($_SESSION['order_notice'])?></p>
+        <form method="dialog">
+            <button autofocus style="min-width:120px; padding:10px 24px; border:0; border-radius:6px; background:#702F3E; color:#FFFFFF; cursor:pointer;">OK</button>
+        </form>
+    </dialog>
     <?php unset($_SESSION['order_notice']); endif;
 }
 
