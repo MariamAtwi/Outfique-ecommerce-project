@@ -29,7 +29,11 @@ $accountPath = empty($_SESSION['user_id']) ? 'auth/login.php'
 
         <div class="header-actions">
             <a href="<?= escape(url($accountPath)) ?>">
-                Account
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="vertical-align:middle">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+                </svg>
+                <?= empty($_SESSION['user_id']) ? 'Sign in' : 'My account' ?>
             </a>
 
             <a href="<?= $baseUrl ?>/cart/">

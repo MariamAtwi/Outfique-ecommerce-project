@@ -1,6 +1,7 @@
 <nav aria-label="Account navigation">
 <a class="logo" href="<?= url('index.php') ?>">OUTFIQUE<span>Fashion · Style · You</span></a>
 <div class="links">
+<a href="<?= url('index.php') ?>" style="padding:8px 16px; border:1px solid #D8CBBE; border-radius:999px; background:#FFFFFF; color:#702F3E;">← Back to store</a>
 <?php
 $links = !isLoggedIn()
     ? ['auth/login.php'=>'Sign in','auth/register.php'=>'Register']
