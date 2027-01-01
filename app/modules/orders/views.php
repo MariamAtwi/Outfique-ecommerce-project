@@ -40,7 +40,7 @@ function startPage(string $title,bool $admin=false): void {
     }
     ?>
     <link rel="stylesheet" href="<?=e($baseUrl)?>/assets/css/orders.css">
-    <script defer src="<?=e($baseUrl)?>/assets/js/cart.js"></script>
+    <script defer src="<?=e($baseUrl)?>/assets/js/cart.js?v=<?=hash_file('sha256',__DIR__.'/../../../public/assets/js/cart.js')?>"></script>
     <div class="orders">
     <?php if (!$admin): ?>
     <nav aria-label="Shopping and orders">

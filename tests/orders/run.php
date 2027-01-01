@@ -173,6 +173,11 @@ foreach (['cart/index','checkout/index','checkout/success','account/orders/index
     (static function ($path) { require __DIR__."/../../public/$path.php"; })($path);
     $html=ob_get_clean();
     check(str_contains($html,'</html>') && !str_contains($html,'<script>alert'),"render $path");
+    if ($path==='checkout/index') {
+        $version=hash_file('sha256',__DIR__.'/../../public/assets/js/cart.js');
+        check(str_contains($html,'/assets/js/cart.js?v='.$version.'"'),
+            'checkout script URL changes with card JavaScript to prevent stale Visa initialization');
+    }
     check(str_contains($html,'/assets/css/orders.css') && str_contains($html,'/assets/js/cart.js')
         && str_contains($html,str_starts_with($path,'admin')?'admin-sidebar':'site-header'),"shared layout $path");
 }
