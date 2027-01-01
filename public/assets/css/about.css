@@ -1,0 +1,435 @@
+
+/* =================================
+   OUTFIQUE ABOUT PAGE
+================================= */
+
+.about-page {
+    overflow: hidden;
+}
+
+.about-container {
+    width: min(1180px, 90%);
+    margin: auto;
+}
+
+.about-eyebrow {
+    color: #702F3E;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    line-height: 1.6;
+}
+
+/* HERO */
+
+.about-hero {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    min-height: 570px;
+    background: #D8CBBE;
+}
+
+.about-hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 72px clamp(28px, 6vw, 96px);
+}
+
+.about-hero-copy h1 {
+    margin: 24px 0 20px;
+    font-size: clamp(42px, 5vw, 66px);
+    font-weight: 400;
+    line-height: 1.12;
+}
+
+.about-hero h1 em,
+.about-intro h2 em,
+.about-story h2 em,
+.about-lifestyle h2 em,
+.about-cta h2 em {
+    color: #702F3E;
+    font-weight: 400;
+}
+
+.about-lead {
+    max-width: 440px;
+    color: #514943;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.about-button {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 30px;
+    padding: 15px 21px;
+    background: #702F3E;
+    color: #F7F5F0;
+    font-size: 12px;
+    letter-spacing: .5px;
+    transition: .2s;
+}
+
+.about-button:hover {
+    background: #54212E;
+    transform: translateY(-2px);
+}
+
+.about-hero-visual {
+    position: relative;
+    min-height: 570px;
+    overflow: hidden;
+}
+
+.about-hero-visual img {
+    width: 100%;
+    height: 100%;
+    min-height: 570px;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+}
+
+.about-image-note {
+    position: absolute;
+    right: 22px;
+    bottom: 20px;
+    padding: 9px 13px;
+    color: white;
+    background: rgba(28,28,28,.55);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* WHO WE ARE */
+
+.about-intro {
+    padding-top: 105px;
+    padding-bottom: 105px;
+}
+
+.about-section-kicker {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #D8CBBE;
+    color: #702F3E;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.about-intro-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9%;
+    padding-top: 36px;
+}
+
+.about-intro h2,
+.about-story h2 {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.about-intro-content p,
+.about-story-copy > p:not(.about-eyebrow) {
+    margin-bottom: 16px;
+    color: #625B55;
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+/* BRAND STORY */
+
+.about-story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 590px;
+    background: #EEE5DC;
+}
+
+.about-story-image {
+    min-height: 590px;
+    overflow: hidden;
+}
+
+.about-story-image img {
+    width: 100%;
+    height: 100%;
+    min-height: 590px;
+    object-fit: cover;
+    display: block;
+}
+
+.about-story-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 70px clamp(32px, 7vw, 110px);
+}
+
+.about-story-copy h2 {
+    margin: 22px 0;
+}
+
+.about-story-copy > p:not(.about-eyebrow) {
+    max-width: 470px;
+}
+
+.about-text-link {
+    margin-top: 18px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #702F3E;
+    color: #702F3E;
+    font-size: 12px;
+}
+
+/* LIFESTYLE */
+
+.about-lifestyle {
+    display: grid;
+    grid-template-columns: 37% 1fr 30%;
+    min-height: 500px;
+    background: #F1E8DF;
+}
+
+.about-lifestyle-image {
+    min-height: 500px;
+    overflow: hidden;
+}
+
+.about-lifestyle-image img {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    object-fit: cover;
+    display: block;
+}
+
+.about-lifestyle-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 55px clamp(28px, 4vw, 64px);
+}
+
+.about-lifestyle-copy h2 {
+    margin: 18px 0;
+    font-size: clamp(34px, 4vw, 48px);
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.about-lifestyle-copy > p:not(.about-eyebrow) {
+    color: #625B55;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.about-lifestyle-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    padding: 35px 28px;
+}
+
+.about-lifestyle-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px 18px;
+    border-left: 1px solid #D8C6B9;
+    border-bottom: 1px solid #D8C6B9;
+}
+
+.about-lifestyle-stats div:nth-child(3),
+.about-lifestyle-stats div:nth-child(4) {
+    border-bottom: 0;
+}
+
+.about-lifestyle-stats strong {
+    color: #702F3E;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(22px, 2.5vw, 34px);
+    font-weight: 400;
+}
+
+.about-lifestyle-stats span {
+    color: #514943;
+    font-size: 12px;
+}
+
+/* VALUES */
+
+.about-values {
+    padding-top: 105px;
+    padding-bottom: 110px;
+}
+
+.about-values-heading {
+    text-align: center;
+}
+
+.about-values-heading h2 {
+    margin-top: 13px;
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 400;
+}
+
+.about-value-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 42px;
+    margin-top: 55px;
+}
+
+.about-value {
+    padding: 25px 22px 8px 0;
+    border-top: 1px solid #D8CBBE;
+}
+
+.about-value > span {
+    color: #702F3E;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.about-value h3 {
+    margin: 22px 0 12px;
+    font-size: 23px;
+    font-weight: 400;
+}
+
+.about-value p {
+    color: #625B55;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* FINAL CTA */
+
+.about-cta {
+    padding: 82px 24px 88px;
+    background: #702F3E;
+    color: #F7F5F0;
+    text-align: center;
+}
+
+.about-cta .about-eyebrow,
+.about-cta h2 {
+    color: #F7F5F0;
+}
+
+.about-cta h2 {
+    margin: 18px 0 12px;
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 400;
+}
+
+.about-cta h2 em {
+    color: #E2CFC2;
+}
+
+.about-cta > p:not(.about-eyebrow) {
+    color: #EEE2DC;
+    font-size: 14px;
+}
+
+.about-button-light {
+    background: #F7F5F0;
+    color: #702F3E;
+}
+
+.about-button-light:hover {
+    background: #E9DFD5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .about-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero-copy {
+        padding: 58px 7%;
+    }
+
+    .about-intro-content {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .about-story {
+        grid-template-columns: 1fr;
+    }
+
+    .about-lifestyle {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .about-lifestyle-stats {
+        grid-column: 1 / -1;
+    }
+
+    .about-value-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .about-hero-visual,
+    .about-hero-visual img {
+        min-height: 390px;
+    }
+
+    .about-story-image,
+    .about-story-image img {
+        min-height: 420px;
+    }
+
+    .about-lifestyle {
+        grid-template-columns: 1fr;
+    }
+
+    .about-lifestyle-image,
+    .about-lifestyle-image img {
+        min-height: 390px;
+        max-height: 480px;
+    }
+
+    .about-lifestyle-copy {
+        padding: 42px 26px;
+    }
+
+    .about-lifestyle-stats {
+        padding: 0 14px 24px;
+    }
+
+    .about-intro,
+    .about-values {
+        padding-top: 70px;
+        padding-bottom: 70px;
+    }
+
+    .about-cta {
+        padding: 65px 20px;
+    }
+
+
+}
+
+/* Space between the two image sections */
+.about-story {
+    margin-bottom: 40px;
+}
+
+.about-lifestyle {
+    margin-top: 40px;
+}
