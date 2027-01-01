@@ -15,17 +15,13 @@
         const form = fields.form;
         const card = form.querySelector('[value="card"]');
         const result = form.elements.simulation;
-        const note = document.getElementById('test-note');
-        const hint = note.textContent;
         const holder = document.getElementById('test-holder');
         const number = document.getElementById('test-number');
         const expiry = document.getElementById('test-expiry');
         const security = document.getElementById('test-security');
         const inputs = [holder, number, expiry, security];
-        // Only the three designated sandbox patterns are eligible.
         const samples = {
             visa: () => '42'.repeat(8),
-            mastercard: () => '5'.repeat(12) + '4'.repeat(4),
             decline: () => '4' + '0'.repeat(14) + '2'
         };
         const testExpiry = '12/' + String(new Date().getFullYear() + 2).slice(-2);
@@ -37,7 +33,6 @@
             }
             result.disabled = true;
             result.value = '';
-            note.textContent = hint;
         };
         const sync = () => {
             clear();
@@ -56,12 +51,10 @@
         };
         function validate() {
             const scenario = Object.keys(samples).find(key => samples[key]() === number.value.replace(/ /g, ''));
-            holder.setCustomValidity(holder.value.trim() === 'Test Shopper' ? '' : 'Use the sample cardholder name Test Shopper.');
-            number.setCustomValidity(scenario ? '' : 'Choose a designated Visa or Mastercard test number.');
+            holder.setCustomValidity(holder.value.trim() === 'Test Shopper' ? '' : 'Enter Test Shopper.');
+            number.setCustomValidity(scenario ? '' : 'Enter a valid Visa test number.');
             expiry.setCustomValidity(expiry.value === testExpiry ? '' : 'Use the test expiration date ' + testExpiry + '.');
-            security.setCustomValidity(security.value === testCode() ? '' : 'Choose a test card to restore the sample security code.');
-            note.textContent = scenario ? {visa:'Visa test card', mastercard:'Mastercard test card',
-                decline:'Visa decline test. This will not create an order.'}[scenario] : hint;
+            security.setCustomValidity(security.value === testCode() ? '' : 'Enter the correct test CVV.');
             return scenario;
         }
         fields.addEventListener('input', event => {
@@ -70,14 +63,6 @@
             if (event.target === security) format(security, 3, /\d/g, '');
             validate();
         });
-        fields.querySelectorAll('[data-test]').forEach(button => button.addEventListener('click', () => {
-            holder.value = 'Test Shopper';
-            number.value = samples[button.dataset.test]();
-            format(number, 16, /\d{1,4}/g, ' ');
-            expiry.value = testExpiry;
-            security.value = testCode();
-            validate();
-        }));
         form.addEventListener('submit', event => {
             if (form.dataset.busy) return;
             if (!card.checked || event.submitter?.value === 'coupon') {
