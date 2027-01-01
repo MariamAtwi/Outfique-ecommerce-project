@@ -12,6 +12,14 @@ if (!$product) {
     exit;
 }
 
+$isWishlisted = false;
+if (!empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'customer') {
+    $isWishlisted = (bool) queryDb(
+        'SELECT 1 FROM wishlists WHERE user_id = ? AND product_id = ? LIMIT 1',
+        [(int) $_SESSION['user_id'], $id]
+    )->fetchColumn();
+}
+
 $variants = CatalogService::getProductVariants($id);
 foreach ($variants as $index => $variant) {
     $inBag = (int) ($_SESSION['bag'][$variant['id']] ?? 0);
@@ -99,6 +107,7 @@ require_once __DIR__ . '/../../app/views/components/storefront_navbar.php';
     </button>
 
 </form>
+
 
         </div>
 
