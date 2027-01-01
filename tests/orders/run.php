@@ -176,7 +176,7 @@ foreach (['cart/index','checkout/index','checkout/success','account/orders/index
     check(str_contains($html,'/assets/css/orders.css') && str_contains($html,'/assets/js/cart.js')
         && str_contains($html,str_starts_with($path,'admin')?'admin-sidebar':'site-header'),"shared layout $path");
 }
-foreach (['visa','mastercard'] as $brand) {
+foreach (['cancel','deliver'] as $flow) {
     $_SESSION['user_id']=1;
     CartService::change('clear',[]);
     CartService::change('add',$line);
@@ -184,12 +184,13 @@ foreach (['visa','mastercard'] as $brand) {
     $items=CartService::items();
     $key=CheckoutService::review($items,PricingService::quote($items,''));
     $tokens=CheckoutService::simulation($key);
-    $input=['payment'=>'card','checkout_key'=>$key,'simulation'=>$tokens[$brand],'address_id'=>'1'];
+    check(array_keys($tokens)===['visa','decline'],"Visa only ($flow)");
+    $input=['payment'=>'card','checkout_key'=>$key,'simulation'=>$tokens['visa'],'address_id'=>'1'];
     $cardId=CheckoutService::place($input);
     $paid=OrderService::details($cardId,false)['order'];
     check($paid['payment_method']==='card' && $paid['payment_status']==='paid'
-        && stock()===$initial-1 && !CartService::items(),"paid $brand checkout");
-    denied(fn()=>CheckoutService::place($input),"duplicate $brand");
+        && stock()===$initial-1 && !CartService::items(),"paid Visa ($flow) checkout");
+    denied(fn()=>CheckoutService::place($input),"duplicate Visa ($flow)");
     $_GET=['id'=>$cardId];
     foreach ([[false,true],[false,false],[true,false]] as [$admin,$success]) {
         $_SESSION['user_id']=$admin?3:1;
@@ -197,9 +198,9 @@ foreach (['visa','mastercard'] as $brand) {
         renderOrderDetails($admin,$success);
         $html=ob_get_clean();
         check(str_contains($html,'Credit/Debit Card (simulated)') && str_contains($html,'Paid'),
-            "$brand payment on ".($admin?'admin details':($success?'confirmation':'customer details')));
+            "Visa ($flow) payment on ".($admin?'admin details':($success?'confirmation':'customer details')));
     }
-    if ($brand==='visa') {
+    if ($flow==='cancel') {
         $_SESSION['user_id']=1;
         OrderStatusService::change($cardId,'cancelled',false);
         check(stock()===$initial && OrderService::details($cardId,false)['order']['payment_status']==='paid',

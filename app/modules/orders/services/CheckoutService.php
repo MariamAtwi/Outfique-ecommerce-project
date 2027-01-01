@@ -40,7 +40,7 @@ final class CheckoutService {
     // Only opaque test scenarios cross the browser boundary. No real authorization.
     static function simulation(string $key): array {
         $tokens=[];
-        foreach (['visa','mastercard','decline'] as $scenario) {
+        foreach (['visa','decline'] as $scenario) {
             $tokens[$scenario]=bin2hex(random_bytes(24));
         }
         $_SESSION['card_simulation']=[
@@ -63,10 +63,10 @@ final class CheckoutService {
         $scenario=array_search($token,$test['tokens'],true);
         unset($_SESSION['card_simulation']);
         if ($scenario==='decline') {
-            throw new \DomainException('Simulated payment declined. No order was placed. Try another test card.');
+            throw new \DomainException('Payment declined. No order was placed.');
         }
-        if (!in_array($scenario,['visa','mastercard'],true)) {
-            throw new \DomainException('Invalid test payment. Please review your order.');
+        if ($scenario!=='visa') {
+            throw new \DomainException('Invalid payment. Please review your order.');
         }
         return ['card','paid'];
     }

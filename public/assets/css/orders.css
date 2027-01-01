@@ -82,9 +82,6 @@
 .orders #card-fields {margin:16px 0 0; padding:16px; border:1px solid #D8CBBE}
 .orders #card-fields legend {padding:0 8px; font:600 20px/28px 'Playfair Display',Georgia,serif}
 .orders #card-fields p {font-size:14px; line-height:20px}
-.orders .test-cards {display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
-.orders .test-cards button {width:auto; padding:8px 12px; color:#702F3E; background:transparent}
-.orders .test-cards button:hover {background:#F7F5F0}
 .orders .card-pair {display:grid; grid-template-columns:3fr 2fr; gap:16px}
 .orders .card-pair label {margin:0}
 @media(max-width:480px) {
